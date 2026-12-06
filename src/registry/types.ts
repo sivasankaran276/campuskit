@@ -5,7 +5,7 @@ export const TOOL_CATEGORIES = [
   "PDF",
   "Images",
   "Academics",
-  "Engineering",
+  "Electronics",
   "Career",
   "Utilities",
 ] as const;
@@ -22,6 +22,7 @@ export type ToolIconName =
   | "Calculator"
   | "CalendarCheck"
   | "CheckSquare"
+  | "CircuitBoard"
   | "Clock"
   | "Code2"
   | "Cpu"
@@ -29,28 +30,34 @@ export type ToolIconName =
   | "FileCheck2"
   | "FileCode2"
   | "FileDiff"
+  | "FileImage"
   | "FileSpreadsheet"
   | "FileStack"
   | "FileText"
   | "FolderArchive"
   | "Frame"
   | "GraduationCap"
+  | "Grid3x3"
   | "Hash"
   | "IdCard"
   | "Image"
   | "ImageDown"
+  | "Images"
   | "Layers"
   | "LineChart"
   | "Minimize2"
   | "PenTool"
   | "QrCode"
+  | "Radio"
   | "Regex"
   | "Ruler"
   | "ScanLine"
   | "Scissors"
   | "ShieldCheck"
   | "Sigma"
+  | "SlidersHorizontal"
   | "Sparkles"
+  | "Stamp"
   | "Table"
   | "Type"
   | "Waves"

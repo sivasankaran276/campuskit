@@ -1,22 +1,24 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  ArrowRight,
-  ClipboardPaste,
+  ArrowUpRight,
   FileCode2,
   FileSpreadsheet,
   FileText,
   Image as ImageIcon,
+  Presentation,
   RotateCcw,
-  Sparkles,
+  ShieldCheck,
   Upload,
 } from "lucide-react";
 import { ToolIcon } from "@/components/ToolIcon";
 import { useFileHandoff } from "@/context/FileHandoffContext";
+import { CATEGORY_VISUALS } from "@/lib/categoryStyles";
 import { cn } from "@/lib/utils";
-import { TOOLS } from "@/registry/tools";
+import { getToolBySlug, TOOLS } from "@/registry/tools";
 import type { ToolDefinition } from "@/registry/types";
 
 type DetectedKind =
@@ -26,7 +28,15 @@ type DetectedKind =
   | "JSON"
   | "Markdown"
   | "Text"
+  | "Office"
   | "File";
+
+type OfficeGroup = "word" | "powerpoint" | "excel";
+
+interface OfficeDetection {
+  group: OfficeGroup;
+  badge: string;
+}
 
 interface DroppedPayload {
   files: File[];
@@ -35,9 +45,13 @@ interface DroppedPayload {
 
 interface DetectionResult {
   kind: DetectedKind;
+  badgeLabel: string;
   mimeTypes: string[];
   summary: string;
+  office: OfficeDetection | null;
 }
+
+const FILE_TYPE_PILLS = ["PDF", "JPG/PNG", "CSV", "MD", "JSON"] as const;
 
 const EXTENSION_MIME_MAP: Record<string, string> = {
   pdf: "application/pdf",
@@ -55,6 +69,12 @@ const EXTENSION_MIME_MAP: Record<string, string> = {
   md: "text/markdown",
   markdown: "text/markdown",
   log: "text/plain",
+  doc: "application/msword",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  ppt: "application/vnd.ms-powerpoint",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  xls: "application/vnd.ms-excel",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 };
 
 const MIME_ALIAS_MAP: Record<string, string> = {
@@ -62,6 +82,32 @@ const MIME_ALIAS_MAP: Record<string, string> = {
   "text/md": "text/markdown",
   "image/jpg": "image/jpeg",
   "text/json": "application/json",
+};
+
+const OFFICE_EXTENSION_MAP: Record<string, OfficeDetection> = {
+  doc: { group: "word", badge: "DOC" },
+  docx: { group: "word", badge: "DOCX" },
+  ppt: { group: "powerpoint", badge: "PPT" },
+  pptx: { group: "powerpoint", badge: "PPTX" },
+  xls: { group: "excel", badge: "XLS" },
+  xlsx: { group: "excel", badge: "XLSX" },
+};
+
+const OFFICE_NEXT_TOOL_SLUGS: Record<OfficeGroup, readonly string[]> = {
+  word: [
+    "pdf-compress",
+    "pdf-merge",
+    "pdf-watermark-numbers",
+    "assignment-pipeline",
+  ],
+  powerpoint: [
+    "pdf-compress",
+    "pdf-merge",
+    "pdf-watermark-numbers",
+    "assignment-pipeline",
+    "viva-prep-generator",
+  ],
+  excel: ["lab-graph-plotter", "pdf-compress", "pdf-merge"],
 };
 
 function getFileExtension(filename: string): string {
@@ -99,6 +145,39 @@ function inferMimeType(file: File): string {
   return MIME_ALIAS_MAP[rawType] ?? rawType;
 }
 
+function detectOfficeFile(file: File, inferredMime: string): OfficeDetection | null {
+  const ext = getFileExtension(file.name);
+  if (ext === "csv") return null;
+
+  if (ext && OFFICE_EXTENSION_MAP[ext]) {
+    return OFFICE_EXTENSION_MAP[ext];
+  }
+
+  if (inferredMime === "application/msword") {
+    return { group: "word", badge: "DOC" };
+  }
+  if (inferredMime.startsWith("application/vnd.openxmlformats-officedocument.wordprocessingml")) {
+    return { group: "word", badge: "DOCX" };
+  }
+  if (inferredMime === "application/vnd.ms-powerpoint") {
+    return { group: "powerpoint", badge: "PPT" };
+  }
+  if (inferredMime.startsWith("application/vnd.openxmlformats-officedocument.presentationml")) {
+    return { group: "powerpoint", badge: "PPTX" };
+  }
+  if (inferredMime === "application/vnd.ms-excel") {
+    return { group: "excel", badge: "XLS" };
+  }
+  if (inferredMime.startsWith("application/vnd.openxmlformats-officedocument.spreadsheetml")) {
+    return { group: "excel", badge: "XLSX" };
+  }
+  if (inferredMime.startsWith("application/vnd.openxmlformats-officedocument.")) {
+    return { group: "word", badge: "OFFICE" };
+  }
+
+  return null;
+}
+
 function classifyMime(mime: string): DetectedKind {
   if (mime === "application/pdf") return "PDF";
   if (mime.startsWith("image/")) return "Image";
@@ -133,23 +212,56 @@ function formatFileSize(bytes: number): string {
 
 function detectPayload(payload: DroppedPayload): DetectionResult {
   if (payload.files.length > 0) {
-    const mimeTypes = Array.from(new Set(payload.files.map(inferMimeType)));
-    const primaryKind = classifyMime(mimeTypes[0]);
+    const fileMimes = payload.files.map((file) => ({
+      file,
+      mime: inferMimeType(file),
+    }));
+    const mimeTypes = Array.from(new Set(fileMimes.map((entry) => entry.mime)));
     const totalBytes = payload.files.reduce((sum, file) => sum + file.size, 0);
     const summary =
       payload.files.length === 1
         ? `${payload.files[0].name} (${formatFileSize(payload.files[0].size)})`
         : `${payload.files.length} files (${formatFileSize(totalBytes)} total)`;
-    return { kind: primaryKind, mimeTypes, summary };
+
+    let detectedOffice: OfficeDetection | null = null;
+    for (const entry of fileMimes) {
+      const office = detectOfficeFile(entry.file, entry.mime);
+      if (office) {
+        detectedOffice = office;
+        break;
+      }
+    }
+
+    if (detectedOffice) {
+      return {
+        kind: "Office",
+        badgeLabel: detectedOffice.badge,
+        mimeTypes,
+        summary,
+        office: detectedOffice,
+      };
+    }
+
+    const primaryKind = classifyMime(mimeTypes[0]);
+    return {
+      kind: primaryKind,
+      badgeLabel: primaryKind,
+      mimeTypes,
+      summary,
+      office: null,
+    };
   }
 
   const text = payload.text ?? "";
   const jsonDetected = isLikelyJson(text);
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  const textKind: DetectedKind = jsonDetected ? "JSON" : "Text";
   return {
-    kind: jsonDetected ? "JSON" : "Text",
+    kind: textKind,
+    badgeLabel: textKind,
     mimeTypes: jsonDetected ? ["application/json", "text/plain"] : ["text/plain"],
     summary: `${words.toLocaleString()} ${words === 1 ? "word" : "words"} · ${text.length.toLocaleString()} chars pasted`,
+    office: null,
   };
 }
 
@@ -187,7 +299,23 @@ function isEditableTarget(target: EventTarget | null): boolean {
   );
 }
 
-function DetectedKindIcon({ kind }: { kind: DetectedKind }) {
+function DetectedKindIcon({
+  kind,
+  officeGroup,
+}: {
+  kind: DetectedKind;
+  officeGroup?: OfficeGroup;
+}) {
+  if (kind === "Office") {
+    if (officeGroup === "powerpoint") {
+      return <Presentation className="h-4 w-4" />;
+    }
+    if (officeGroup === "excel") {
+      return <FileSpreadsheet className="h-4 w-4" />;
+    }
+    return <FileText className="h-4 w-4" />;
+  }
+
   switch (kind) {
     case "Image":
       return <ImageIcon className="h-4 w-4" />;
@@ -199,6 +327,42 @@ function DetectedKindIcon({ kind }: { kind: DetectedKind }) {
     default:
       return <FileText className="h-4 w-4" />;
   }
+}
+
+function OfficeExportTip({ group }: { group: OfficeGroup }) {
+  if (group === "word") {
+    return (
+      <>
+        In Word, Google Docs, or WPS: click{" "}
+        <strong className="font-semibold text-foreground">
+          File → Save As / Download → PDF
+        </strong>{" "}
+        to preserve exact fonts, tables, and equations.
+      </>
+    );
+  }
+
+  if (group === "powerpoint") {
+    return (
+      <>
+        In PowerPoint or Google Slides: click{" "}
+        <strong className="font-semibold text-foreground">
+          File → Export / Download → PDF
+        </strong>{" "}
+        to keep diagrams, themes, and animations intact.
+      </>
+    );
+  }
+
+  return (
+    <>
+      Export as{" "}
+      <strong className="font-semibold text-foreground">PDF</strong> to
+      compress/merge, or{" "}
+      <strong className="font-semibold text-foreground">Save as CSV</strong> to
+      plot directly in Lab Graph Plotter.
+    </>
+  );
 }
 
 export function UniversalDropzone() {
@@ -263,6 +427,13 @@ export function UniversalDropzone() {
     [detection]
   );
 
+  const officeNextStepTools = useMemo(() => {
+    if (!detection?.office) return [];
+    return OFFICE_NEXT_TOOL_SLUGS[detection.office.group]
+      .map((slug) => getToolBySlug(slug))
+      .filter((tool): tool is ToolDefinition => Boolean(tool));
+  }, [detection]);
+
   const handleOpenTool = (tool: ToolDefinition) => {
     if (!payload) return;
     setStagedData({
@@ -311,7 +482,7 @@ export function UniversalDropzone() {
   };
 
   return (
-    <section aria-label="Universal Drop Zone">
+    <div aria-label="Universal Drop Zone">
       <input
         ref={fileInputRef}
         type="file"
@@ -325,157 +496,211 @@ export function UniversalDropzone() {
         }}
       />
 
+      {/* Elevated outer workbench card */}
       <div
         onDragEnter={handleDragEnter}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={cn(
-          "relative rounded-2xl border-2 border-dashed transition-all",
+          "relative rounded-2xl border bg-surface p-2 shadow-xs transition-all duration-200",
           isDragging
-            ? "border-emerald-500 bg-emerald-50/70 shadow-sm dark:border-emerald-400 dark:bg-emerald-950/30"
-            : payload
-              ? "border-zinc-300 bg-white shadow-xs dark:border-zinc-700 dark:bg-zinc-900/50"
-              : "border-zinc-300/90 bg-white hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900/40 dark:hover:border-zinc-700"
+            ? "border-accent shadow-sm ring-2 ring-accent/20"
+            : "border-border hover:border-border-strong"
         )}
       >
-        {!payload ? (
-          <div className="flex flex-col items-center justify-center px-6 py-10 text-center sm:py-12">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-zinc-200 bg-zinc-50 text-zinc-800 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200">
-              <Upload className="h-5 w-5" />
-            </div>
+        {/* Inner dashed drop bay */}
+        <div
+          className={cn(
+            "relative rounded-xl border border-dashed transition-colors duration-200",
+            isDragging
+              ? "border-accent bg-accent-soft"
+              : payload
+                ? "border-border bg-background/40"
+                : "border-border-strong/90 bg-background/45 hover:border-foreground/25"
+          )}
+        >
+          {!payload ? (
+            <div className="flex flex-col gap-4 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5">
+              <div className="flex items-start gap-3.5 sm:items-center">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-foreground shadow-2xs">
+                  <Upload className="h-4 w-4 text-accent" />
+                </div>
+                <div className="min-w-0 text-left">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-semibold tracking-tight text-foreground">
+                      Drop a file or paste text to launch a matching tool
+                    </span>
+                    <kbd className="hidden rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline-block">
+                      Ctrl V
+                    </kbd>
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    {FILE_TYPE_PILLS.map((label) => (
+                      <span
+                        key={label}
+                        className="rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-wide text-muted-foreground"
+                      >
+                        {label}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
 
-            <h2 className="mt-4 text-base font-semibold tracking-tight text-zinc-950 sm:text-lg dark:text-zinc-50">
-              Drop any file or paste text to jump straight into a tool
-            </h2>
-            <p className="mt-1.5 max-w-lg text-sm text-zinc-500 dark:text-zinc-400">
-              PDFs, images, Markdown, CSV, JSON, or plain text — CampusKit
-              detects what you dropped and pre-loads matching local tools
-              automatically.
-            </p>
-
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-4 py-2.5 text-sm font-medium text-white shadow-2xs transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+                className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 text-xs font-semibold text-accent-foreground shadow-2xs transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
               >
-                <Upload className="h-4 w-4" />
+                <Upload className="h-3.5 w-3.5" />
                 Choose File
               </button>
-
-              <span className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2 text-xs font-medium text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
-                <ClipboardPaste className="h-3.5 w-3.5 text-zinc-400 dark:text-zinc-500" />
-                Or press
-                <kbd className="rounded border border-zinc-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-zinc-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300">
-                  Ctrl V
-                </kbd>
-                anywhere
-              </span>
             </div>
-
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-medium text-zinc-400 dark:text-zinc-500">
-              {["PDF", "Images", "Markdown", "CSV", "JSON", "Plain Text"].map(
-                (label) => (
-                <span
-                  key={label}
-                  className="rounded-md bg-zinc-100/90 px-2 py-0.5 text-zinc-600 dark:bg-zinc-800/70 dark:text-zinc-400"
-                >
-                  {label}
-                </span>
-              ))}
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-5 p-5 sm:p-6">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/60 dark:text-emerald-300">
-                  <DetectedKindIcon kind={detection?.kind ?? "File"} />
-                </div>
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
-                      <Sparkles className="h-3 w-3" />
-                      Detected {detection?.kind}
-                    </span>
-                    <span className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                      {detection?.summary}
-                    </span>
+          ) : (
+            <div className="space-y-4 p-4 sm:p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex min-w-0 items-start gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-accent/25 bg-accent-soft text-accent">
+                    <DetectedKindIcon
+                      kind={detection?.kind ?? "File"}
+                      officeGroup={detection?.office?.group}
+                    />
                   </div>
-                  {payload.text ? (
-                    <p className="mt-1.5 line-clamp-2 max-w-2xl rounded-lg border border-zinc-200/80 bg-zinc-50 px-3 py-1.5 font-mono text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
-                      {payload.text.trim()}
-                    </p>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center rounded border border-accent/25 bg-accent-soft px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-accent uppercase">
+                        {detection?.badgeLabel}
+                      </span>
+                      <span className="truncate font-mono text-xs font-medium text-foreground">
+                        {detection?.summary}
+                      </span>
+                    </div>
+                    {payload.text ? (
+                      <p className="mt-1.5 line-clamp-1 max-w-2xl rounded-md border border-border bg-surface px-2.5 py-1 font-mono text-[11px] text-muted-foreground">
+                        {payload.text.trim()}
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Clear
+                </button>
+              </div>
+
+              {detection?.office ? (
+                <div className="space-y-4 rounded-xl border border-border bg-surface p-4">
+                  <div className="space-y-2">
+                    <div className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+                      <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                      <p>
+                        CampusKit never uploads your files to a conversion
+                        server, so Office layouts stay private and pixel-perfect
+                        when exported locally.
+                      </p>
+                    </div>
+
+                    <div className="rounded-lg border border-border bg-background/60 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+                      <OfficeExportTip group={detection.office.group} />
+                    </div>
+                  </div>
+
+                  {officeNextStepTools.length > 0 ? (
+                    <div className="space-y-2">
+                      <p className="font-mono text-[10px] font-medium tracking-wider text-muted-foreground uppercase">
+                        Next steps once exported
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {officeNextStepTools.map((tool) => {
+                          const visual = CATEGORY_VISUALS[tool.category];
+                          return (
+                            <Link
+                              key={tool.slug}
+                              href={`/tools/${tool.slug}`}
+                              className="group inline-flex items-center gap-2.5 rounded-xl border border-border bg-background/50 py-2 pr-3 pl-2.5 text-left text-xs font-medium text-foreground shadow-2xs transition-all hover:-translate-y-0.5 hover:border-accent/50 hover:bg-surface hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                            >
+                              <span
+                                className={cn(
+                                  "flex h-7 w-7 shrink-0 items-center justify-center rounded-md border",
+                                  visual.iconTileClass
+                                )}
+                              >
+                                <ToolIcon
+                                  iconName={tool.iconName}
+                                  className="h-3.5 w-3.5"
+                                />
+                              </span>
+                              <span className="truncate">{tool.title}</span>
+                              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" />
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
                   ) : null}
                 </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleReset}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                Reset / Drop something else
-              </button>
-            </div>
-
-            {matchingTools.length > 0 ? (
-              <div className="space-y-2.5">
-                <p className="text-xs font-semibold tracking-wider text-zinc-400 uppercase dark:text-zinc-500">
-                  Open with a matching local tool
-                </p>
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {matchingTools.map((tool) => (
-                    <button
-                      key={tool.slug}
-                      type="button"
-                      onClick={() => handleOpenTool(tool)}
-                      className="group flex items-start justify-between gap-3 rounded-xl border border-zinc-200 bg-zinc-50/70 p-4 text-left transition-all hover:border-zinc-900 hover:bg-white hover:shadow-xs dark:border-zinc-800 dark:bg-zinc-900/70 dark:hover:border-zinc-400 dark:hover:bg-zinc-900"
-                    >
-                      <div className="flex min-w-0 items-start gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100">
-                          <ToolIcon
-                            iconName={tool.iconName}
-                            className="h-4 w-4"
-                          />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="truncate text-sm font-semibold text-zinc-950 dark:text-zinc-50">
-                            {tool.title}
-                          </div>
-                          <p className="mt-0.5 line-clamp-2 text-xs text-zinc-500 dark:text-zinc-400">
-                            {tool.shortDescription}
-                          </p>
-                        </div>
-                      </div>
-                      <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-zinc-400 transition-transform group-hover:translate-x-0.5 group-hover:text-zinc-950 dark:text-zinc-500 dark:group-hover:text-zinc-100" />
-                    </button>
-                  ))}
+              ) : matchingTools.length > 0 ? (
+                <div className="space-y-2">
+                  <p className="font-mono text-[10px] font-medium tracking-wider text-muted-foreground uppercase">
+                    Matched local tools ({matchingTools.length})
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {matchingTools.map((tool) => {
+                      const visual = CATEGORY_VISUALS[tool.category];
+                      return (
+                        <button
+                          key={tool.slug}
+                          type="button"
+                          onClick={() => handleOpenTool(tool)}
+                          className="group inline-flex items-center gap-2.5 rounded-xl border border-border bg-surface py-2 pr-3 pl-2.5 text-left text-xs font-medium text-foreground shadow-2xs transition-all hover:-translate-y-0.5 hover:border-accent/50 hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                        >
+                          <span
+                            className={cn(
+                              "flex h-7 w-7 shrink-0 items-center justify-center rounded-md border",
+                              visual.iconTileClass
+                            )}
+                          >
+                            <ToolIcon
+                              iconName={tool.iconName}
+                              className="h-3.5 w-3.5"
+                            />
+                          </span>
+                          <span className="truncate">{tool.title}</span>
+                          <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" />
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            ) : (
-              <div className="rounded-xl border border-amber-200/80 bg-amber-50/60 px-4 py-3.5 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
-                No specialized tool is installed for{" "}
-                <span className="font-semibold">{detection?.kind}</span> files
-                yet ({detection?.mimeTypes.join(", ")}). Drop a plain-text file
-                or paste text to try an available utility, or browse the
-                directory below.
-              </div>
-            )}
-          </div>
-        )}
-
-        {isDragging ? (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-2xl bg-emerald-50/90 backdrop-blur-[1px] dark:bg-emerald-950/85">
-            <div className="flex items-center gap-2 rounded-full border border-emerald-300 bg-white px-4 py-2 text-sm font-semibold text-emerald-700 shadow-sm dark:border-emerald-700 dark:bg-zinc-950 dark:text-emerald-300">
-              <Upload className="h-4 w-4" />
-              Release to detect matching tools
+              ) : (
+                <div className="rounded-lg border border-border bg-surface px-3.5 py-2.5 text-xs text-muted-foreground">
+                  No direct tool matched{" "}
+                  <span className="font-mono font-medium text-foreground">
+                    {detection?.badgeLabel}
+                  </span>{" "}
+                  ({detection?.mimeTypes.join(", ")}). Browse the workbench
+                  below or drop a PDF, image, CSV, Markdown, or JSON file.
+                </div>
+              )}
             </div>
-          </div>
-        ) : null}
+          )}
+
+          {isDragging ? (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl bg-accent-soft/95 backdrop-blur-[1px]">
+              <div className="flex items-center gap-2 rounded-full border border-accent/40 bg-surface px-4 py-2 text-xs font-semibold text-accent shadow-sm">
+                <Upload className="h-3.5 w-3.5" />
+                Release to match local tools
+              </div>
+            </div>
+          ) : null}
+        </div>
       </div>
-    </section>
+    </div>
   );
 }

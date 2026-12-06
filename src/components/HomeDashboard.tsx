@@ -1,19 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import {
-  ArrowRight,
-  Clock,
-  ShieldCheck,
-  Sparkles,
-  Star,
-  UserX,
-  WifiOff,
-} from "lucide-react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { Star } from "lucide-react";
 import { ToolIcon } from "@/components/ToolIcon";
 import { UniversalDropzone } from "@/components/UniversalDropzone";
 import { useUserPrefs } from "@/context/UserPrefsContext";
+import { CATEGORY_VISUALS, isByokAiTool } from "@/lib/categoryStyles";
 import { cn } from "@/lib/utils";
 import {
   getCategorySlug,
@@ -27,6 +20,40 @@ import {
   type ToolDefinition,
 } from "@/registry/types";
 
+type FilterValue = "All" | "Featured" | "Favorites" | ToolCategory;
+
+const SLUG_TO_CATEGORY = new Map<string, ToolCategory>(
+  TOOL_CATEGORIES.map((category) => [getCategorySlug(category), category])
+);
+
+function parseCategoryFromHash(hash: string): ToolCategory | null {
+  if (!hash.startsWith("#category-")) return null;
+  const slug = hash.slice("#category-".length);
+  return SLUG_TO_CATEGORY.get(slug) ?? null;
+}
+
+function subscribeHash(callback: () => void) {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("hashchange", callback);
+  window.addEventListener("popstate", callback);
+  window.addEventListener("campuskit:category-select", callback);
+  window.addEventListener("campuskit:home-reset", callback);
+  return () => {
+    window.removeEventListener("hashchange", callback);
+    window.removeEventListener("popstate", callback);
+    window.removeEventListener("campuskit:category-select", callback);
+    window.removeEventListener("campuskit:home-reset", callback);
+  };
+}
+
+function getHashSnapshot(): string {
+  return typeof window === "undefined" ? "" : window.location.hash;
+}
+
+function getServerHashSnapshot(): string {
+  return "";
+}
+
 function ToolCard({
   tool,
   favorited,
@@ -36,23 +63,39 @@ function ToolCard({
   favorited: boolean;
   onToggleFavorite: (slug: string) => void;
 }) {
+  const visual = CATEGORY_VISUALS[tool.category];
+  const byok = isByokAiTool(tool);
+
   return (
-    <div className="group relative flex flex-col justify-between rounded-2xl border border-zinc-200/90 bg-white p-4 transition-all hover:border-zinc-300 hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-900/45 dark:hover:border-zinc-700 dark:hover:bg-zinc-900/80">
-      <div className="flex items-start justify-between gap-3">
+    <div className="group relative flex flex-col rounded-xl border border-border bg-surface p-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-sm">
+      <div className="flex items-start gap-3">
         <Link
           href={`/tools/${tool.slug}`}
           className="flex min-w-0 flex-1 items-start gap-3 focus:outline-none"
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-900 transition-colors group-hover:border-zinc-300 group-hover:bg-white dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:group-hover:border-zinc-700">
+          <div
+            className={cn(
+              "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-transform duration-150 group-hover:scale-[1.03]",
+              visual.iconTileClass
+            )}
+          >
             <ToolIcon iconName={tool.iconName} className="h-4 w-4" />
           </div>
-          <div className="min-w-0">
-            <h3 className="truncate text-sm font-semibold tracking-tight text-zinc-950 group-hover:text-zinc-950 dark:text-zinc-50">
-              {tool.title}
-            </h3>
-            <span className="mt-1 inline-block rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
-              {tool.category}
-            </span>
+
+          <div className="min-w-0 flex-1 pt-0.5">
+            <div className="flex items-center gap-1.5 pr-7">
+              <h3 className="truncate text-sm font-semibold tracking-tight text-foreground">
+                {tool.title}
+              </h3>
+              {byok ? (
+                <span className="shrink-0 rounded border border-accent/25 bg-accent-soft px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-wider text-accent uppercase">
+                  BYOK
+                </span>
+              ) : null}
+            </div>
+            <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">
+              {tool.shortDescription}
+            </p>
           </div>
         </Link>
 
@@ -66,46 +109,57 @@ function ToolCard({
               : `Add ${tool.title} to favorites`
           }
           className={cn(
-            "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors",
+            "absolute top-3.5 right-3.5 inline-flex h-7 w-7 items-center justify-center rounded-lg transition-all focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
             favorited
-              ? "border-amber-200 bg-amber-50 text-amber-500 hover:bg-amber-100/80 dark:border-amber-900/70 dark:bg-amber-950/60 dark:text-amber-400"
-              : "border-transparent text-zinc-400 hover:border-zinc-200 hover:bg-zinc-50 hover:text-zinc-700 dark:text-zinc-500 dark:hover:border-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+              ? "opacity-100 text-accent hover:bg-accent-soft"
+              : "opacity-0 text-muted-foreground hover:bg-surface-subtle hover:text-foreground group-hover:opacity-100 group-focus-within:opacity-100"
           )}
         >
-          <Star
-            className={cn("h-4 w-4", favorited && "fill-current")}
-          />
+          <Star className={cn("h-3.5 w-3.5", favorited && "fill-current")} />
         </button>
       </div>
-
-      <Link
-        href={`/tools/${tool.slug}`}
-        className="mt-3 block space-y-3 focus:outline-none"
-      >
-        <p className="line-clamp-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-          {tool.shortDescription}
-        </p>
-        <div className="flex items-center justify-end text-xs font-medium text-zinc-500 transition-colors group-hover:text-zinc-950 dark:text-zinc-400 dark:group-hover:text-zinc-100">
-          <span>Open tool</span>
-          <ArrowRight className="ml-1 h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-        </div>
-      </Link>
     </div>
   );
 }
 
 export function HomeDashboard() {
-  const { favorites, recentTools, isFavorite, toggleFavorite } = useUserPrefs();
-  const [selectedCategory, setSelectedCategory] = useState<
-    "All" | ToolCategory
-  >("All");
+  const { favorites, isFavorite, toggleFavorite } = useUserPrefs();
+  const hash = useSyncExternalStore(
+    subscribeHash,
+    getHashSnapshot,
+    getServerHashSnapshot
+  );
+  const [manualFilter, setManualFilter] = useState<FilterValue | null>(null);
+
+  useEffect(() => {
+    const handleHomeReset = () => {
+      setManualFilter("All");
+    };
+    window.addEventListener("campuskit:home-reset", handleHomeReset);
+    return () => {
+      window.removeEventListener("campuskit:home-reset", handleHomeReset);
+    };
+  }, []);
+
+  const hashCategory = useMemo(() => parseCategoryFromHash(hash), [hash]);
+
+  const activeCategories = useMemo(
+    () =>
+      TOOL_CATEGORIES.map((category) => ({
+        category,
+        slug: getCategorySlug(category),
+        count: getToolsByCategory(category).length,
+        dotClass: CATEGORY_VISUALS[category].dotClass,
+      })).filter((entry) => entry.count > 0),
+    []
+  );
 
   const featuredTools = useMemo(() => {
     const featured = TOOLS.filter((tool) => tool.featured);
     return featured.length > 0 ? featured : [...TOOLS];
   }, []);
 
-  const favoriteToolList = useMemo(
+  const favoriteTools = useMemo(
     () =>
       favorites
         .map((slug) => getToolBySlug(slug))
@@ -113,210 +167,196 @@ export function HomeDashboard() {
     [favorites]
   );
 
-  const recentToolList = useMemo(
-    () =>
-      recentTools
-        .map((slug) => getToolBySlug(slug))
-        .filter((tool): tool is ToolDefinition => Boolean(tool)),
-    [recentTools]
-  );
+  // Hash selection (e.g., from sidebar or ToolShell breadcrumb) takes precedence until the user clicks a filter pill.
+  const selectedFilter: FilterValue = useMemo(() => {
+    const candidate = hashCategory ?? manualFilter ?? "All";
+    if (candidate === "Favorites" && favoriteTools.length === 0) {
+      return "All";
+    }
+    return candidate;
+  }, [hashCategory, manualFilter, favoriteTools.length]);
 
-  const categorySections = useMemo(() => {
-    const categories =
-      selectedCategory === "All" ? TOOL_CATEGORIES : [selectedCategory];
-    return categories.map((category) => ({
-      category,
-      slug: getCategorySlug(category),
-      tools: getToolsByCategory(category),
-    }));
-  }, [selectedCategory]);
+  const handleSelectFilter = (next: FilterValue) => {
+    setManualFilter(next);
+    if (typeof window !== "undefined") {
+      if (
+        next !== "All" &&
+        next !== "Featured" &&
+        next !== "Favorites"
+      ) {
+        const nextHash = `#category-${getCategorySlug(next)}`;
+        if (window.location.hash !== nextHash) {
+          window.history.replaceState(null, "", nextHash);
+          window.dispatchEvent(new Event("campuskit:category-select"));
+        }
+      } else if (window.location.hash.startsWith("#category-")) {
+        window.history.replaceState(null, "", "/");
+        window.dispatchEvent(new Event("campuskit:category-select"));
+      }
+    }
+  };
+
+  const visibleTools = useMemo(() => {
+    if (selectedFilter === "All") return TOOLS;
+    if (selectedFilter === "Featured") return featuredTools;
+    if (selectedFilter === "Favorites") return favoriteTools;
+    return getToolsByCategory(selectedFilter);
+  }, [selectedFilter, featuredTools, favoriteTools]);
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-10 px-4 py-8 sm:px-6 sm:py-10">
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50/90 px-3 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/60 dark:text-emerald-300">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            0 uploads
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-medium text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
-            <UserX className="h-3.5 w-3.5 text-zinc-400 dark:text-zinc-500" />
-            No sign-up
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-medium text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
-            <WifiOff className="h-3.5 w-3.5 text-zinc-400 dark:text-zinc-500" />
-            Works offline
-          </span>
-        </div>
-
-        <h1 className="max-w-3xl text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl dark:text-zinc-50">
-          Private student &amp; everyday tools. Runs 100% in your browser.
-        </h1>
-      </section>
-
-      <UniversalDropzone />
-
-      <section aria-labelledby="featured-heading" className="space-y-3.5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-zinc-500 dark:text-zinc-400" />
-            <h2
-              id="featured-heading"
-              className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100"
-            >
-              Quick Actions &amp; Featured Tools
-            </h2>
-          </div>
-          <span className="font-mono text-xs text-zinc-400 dark:text-zinc-500">
-            {featuredTools.length} featured
-          </span>
-        </div>
-
-        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-          {featuredTools.map((tool) => (
-            <ToolCard
-              key={tool.slug}
-              tool={tool}
-              favorited={isFavorite(tool.slug)}
-              onToggleFavorite={toggleFavorite}
-            />
-          ))}
-        </div>
-      </section>
-
-      {favoriteToolList.length > 0 ? (
-        <section aria-labelledby="favorites-heading" className="space-y-3.5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Star className="h-4 w-4 fill-amber-500 text-amber-500 dark:fill-amber-400 dark:text-amber-400" />
-              <h2
-                id="favorites-heading"
-                className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100"
-              >
-                Pinned Favorites
-              </h2>
-            </div>
-            <span className="font-mono text-xs text-zinc-400 dark:text-zinc-500">
-              {favoriteToolList.length} pinned
-            </span>
-          </div>
-
-          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-            {favoriteToolList.map((tool) => (
-              <ToolCard
-                key={tool.slug}
-                tool={tool}
-                favorited={true}
-                onToggleFavorite={toggleFavorite}
+    <div className="w-full">
+      {/* Compact Hero with architectural radial-fading dot matrix */}
+      <section className="bg-dot-grid border-b border-border/70">
+        <div className="relative z-10 mx-auto w-full max-w-6xl space-y-6 px-4 pt-8 pb-8 sm:px-6 sm:pt-10 sm:pb-10">
+          <div className="space-y-3">
+            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 font-mono text-[11px] font-medium tracking-wider text-muted-foreground shadow-2xs">
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-accent"
               />
-            ))}
-          </div>
-        </section>
-      ) : null}
+              <span>
+                100% LOCAL · OFFLINE PWA · {TOOLS.length} TOOLS
+              </span>
+            </div>
 
-      {recentToolList.length > 0 ? (
-        <section aria-labelledby="recent-heading" className="space-y-3">
-          <div className="flex items-center gap-2">
-            <Clock className="h-4 w-4 text-zinc-500 dark:text-zinc-400" />
-            <h2
-              id="recent-heading"
-              className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100"
-            >
-              Recent Tools
-            </h2>
-          </div>
+            <h1 className="max-w-3xl text-2xl font-semibold tracking-tight text-foreground sm:text-4xl sm:leading-[1.12]">
+              Student &amp; engineering utilities, minus the noise.
+            </h1>
 
-          <div className="flex flex-wrap gap-2">
-            {recentToolList.map((tool) => (
-              <Link
-                key={tool.slug}
-                href={`/tools/${tool.slug}`}
-                className="inline-flex items-center gap-2 rounded-xl border border-zinc-200/90 bg-white px-3.5 py-2 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-zinc-50"
-              >
-                <ToolIcon
-                  iconName={tool.iconName}
-                  className="h-3.5 w-3.5 text-zinc-400 dark:text-zinc-500"
-                />
-                <span>{tool.title}</span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      ) : null}
-
-      <section aria-labelledby="browse-heading" className="space-y-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2
-              id="browse-heading"
-              className="text-lg font-semibold tracking-tight text-zinc-950 dark:text-zinc-50"
-            >
-              Browse by Category
-            </h2>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Every utility loads on demand and executes strictly in your
-              browser.
+            <p className="max-w-2xl text-sm text-muted-foreground sm:text-[15px]">
+              Zero-upload PDF, image, circuit, and coursework tools running
+              directly in your browser.
             </p>
           </div>
-          <span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
-            {TOOLS.length} {TOOLS.length === 1 ? "tool" : "tools"} installed
-          </span>
-        </div>
 
+          <UniversalDropzone />
+        </div>
+      </section>
+
+      {/* Workbench Directory: 1-click Category Filter Bar + Clean Tool Grid */}
+      <section
+        id="workbench-tools"
+        aria-label="CampusKit tools directory"
+        className="mx-auto w-full max-w-6xl space-y-5 px-4 py-7 sm:px-6 sm:py-8"
+      >
         <div
           role="tablist"
           aria-label="Filter tools by category"
-          className="flex flex-wrap gap-2"
+          className="flex flex-wrap items-center gap-1.5"
         >
           <button
             type="button"
             role="tab"
-            aria-selected={selectedCategory === "All"}
-            onClick={() => setSelectedCategory("All")}
+            aria-selected={selectedFilter === "All"}
+            onClick={() => handleSelectFilter("All")}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
-              selectedCategory === "All"
-                ? "border-zinc-950 bg-zinc-950 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950"
-                : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800"
+              "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+              selectedFilter === "All"
+                ? "border-foreground bg-foreground text-background"
+                : "border-border bg-surface text-muted-foreground hover:border-border-strong hover:text-foreground"
             )}
           >
             <span>All</span>
             <span
               className={cn(
                 "font-mono text-[10px] tabular-nums",
-                selectedCategory === "All"
-                  ? "text-zinc-300 dark:text-zinc-600"
-                  : "text-zinc-400 dark:text-zinc-500"
+                selectedFilter === "All"
+                  ? "text-background/70"
+                  : "text-muted-foreground/80"
               )}
             >
               {TOOLS.length}
             </span>
           </button>
 
-          {TOOL_CATEGORIES.map((category) => {
-            const count = getToolsByCategory(category).length;
-            const active = selectedCategory === category;
+          <button
+            type="button"
+            role="tab"
+            aria-selected={selectedFilter === "Featured"}
+            onClick={() => handleSelectFilter("Featured")}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+              selectedFilter === "Featured"
+                ? "border-foreground bg-foreground text-background"
+                : "border-border bg-surface text-muted-foreground hover:border-border-strong hover:text-foreground"
+            )}
+          >
+            <span
+              aria-hidden="true"
+              className={cn(
+                "h-1.5 w-1.5 rounded-full",
+                selectedFilter === "Featured" ? "bg-accent" : "bg-accent/80"
+              )}
+            />
+            <span>Featured</span>
+            <span
+              className={cn(
+                "font-mono text-[10px] tabular-nums",
+                selectedFilter === "Featured"
+                  ? "text-background/70"
+                  : "text-muted-foreground/80"
+              )}
+            >
+              {featuredTools.length}
+            </span>
+          </button>
+
+          {favoriteTools.length > 0 ? (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={selectedFilter === "Favorites"}
+              onClick={() => handleSelectFilter("Favorites")}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                selectedFilter === "Favorites"
+                  ? "border-foreground bg-foreground text-background"
+                  : "border-border bg-surface text-muted-foreground hover:border-border-strong hover:text-foreground"
+              )}
+            >
+              <Star className="h-3 w-3 fill-accent text-accent" />
+              <span>Favorites</span>
+              <span
+                className={cn(
+                  "font-mono text-[10px] tabular-nums",
+                  selectedFilter === "Favorites"
+                    ? "text-background/70"
+                    : "text-muted-foreground/80"
+                )}
+              >
+                {favoriteTools.length}
+              </span>
+            </button>
+          ) : null}
+
+          {activeCategories.map(({ category, slug, count, dotClass }) => {
+            const active = selectedFilter === category;
             return (
               <button
                 key={category}
+                id={`category-${slug}`}
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setSelectedCategory(category)}
+                onClick={() => handleSelectFilter(category)}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
+                  "inline-flex scroll-mt-20 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                   active
-                    ? "border-zinc-950 bg-zinc-950 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950"
-                    : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800"
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-border bg-surface text-muted-foreground hover:border-border-strong hover:text-foreground"
                 )}
               >
+                <span
+                  aria-hidden="true"
+                  className={cn("h-1.5 w-1.5 rounded-full", dotClass)}
+                />
                 <span>{category}</span>
                 <span
                   className={cn(
                     "font-mono text-[10px] tabular-nums",
                     active
-                      ? "text-zinc-300 dark:text-zinc-600"
-                      : "text-zinc-400 dark:text-zinc-500"
+                      ? "text-background/70"
+                      : "text-muted-foreground/80"
                   )}
                 >
                   {count}
@@ -326,58 +366,15 @@ export function HomeDashboard() {
           })}
         </div>
 
-        <div className="space-y-8">
-          {categorySections.map(({ category, slug, tools }) => {
-            if (selectedCategory === "All" && tools.length === 0) {
-              return (
-                <div
-                  key={category}
-                  id={`category-${slug}`}
-                  className="scroll-mt-20 flex items-center justify-between rounded-xl border border-dashed border-zinc-200/90 px-4 py-3 text-xs text-zinc-400 dark:border-zinc-800/80 dark:text-zinc-500"
-                >
-                  <span className="font-medium text-zinc-600 dark:text-zinc-400">
-                    {category}
-                  </span>
-                  <span>Tools coming soon</span>
-                </div>
-              );
-            }
-
-            return (
-              <div
-                key={category}
-                id={`category-${slug}`}
-                className="scroll-mt-20 space-y-3"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
-                    {category}
-                  </h3>
-                  <span className="font-mono text-xs text-zinc-400 dark:text-zinc-500">
-                    {tools.length} {tools.length === 1 ? "tool" : "tools"}
-                  </span>
-                </div>
-
-                {tools.length > 0 ? (
-                  <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                    {tools.map((tool) => (
-                      <ToolCard
-                        key={tool.slug}
-                        tool={tool}
-                        favorited={isFavorite(tool.slug)}
-                        onToggleFavorite={toggleFavorite}
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="rounded-xl border border-dashed border-zinc-200/90 px-4 py-8 text-center text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
-                    No tools registered in{" "}
-                    <span className="font-medium">{category}</span> yet.
-                  </div>
-                )}
-              </div>
-            );
-          })}
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {visibleTools.map((tool) => (
+            <ToolCard
+              key={tool.slug}
+              tool={tool}
+              favorited={isFavorite(tool.slug)}
+              onToggleFavorite={toggleFavorite}
+            />
+          ))}
         </div>
       </section>
     </div>

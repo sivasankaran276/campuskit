@@ -18,6 +18,7 @@ type ActiveTab = "sgpa" | "whatif";
 
 interface GradePreset {
   code: string;
+  display: string;
   label: string;
   points: number;
 }
@@ -31,14 +32,27 @@ interface CourseRow {
 }
 
 const GRADE_SCALE: readonly GradePreset[] = [
-  { code: "S/O", label: "S / O (Outstanding)", points: 10 },
-  { code: "A+", label: "A+ (Excellent)", points: 9 },
-  { code: "A", label: "A (Very Good)", points: 8 },
-  { code: "B+", label: "B+ (Good)", points: 7 },
-  { code: "B", label: "B (Above Average)", points: 6 },
-  { code: "C", label: "C (Average)", points: 5 },
-  { code: "F", label: "F (Fail / Backlog)", points: 0 },
+  { code: "S/O", display: "S / O", label: "S / O (Outstanding)", points: 10 },
+  { code: "A+/A", display: "A+ / A", label: "A+ / A (Excellent)", points: 9 },
+  { code: "A/B", display: "A / B", label: "A / B (Very Good)", points: 8 },
+  { code: "B+/C", display: "B+ / C", label: "B+ / C (Good)", points: 7 },
+  { code: "B/D", display: "B / D", label: "B / D (Above Average)", points: 6 },
+  { code: "C/E", display: "C / E", label: "C / E (Average)", points: 5 },
+  { code: "F", display: "F", label: "F (Fail / Backlog)", points: 0 },
 ];
+
+const LEGACY_GRADE_CODE_MAP: Record<string, string> = {
+  "A+": "A+/A",
+  A: "A/B",
+  "B+": "B+/C",
+  B: "B/D",
+  C: "C/E",
+};
+
+const VALID_GRADE_CODES = new Set<string>([
+  ...GRADE_SCALE.map((item) => item.code),
+  "CUSTOM",
+]);
 
 const QUICK_CGPA_TARGETS = [7.5, 8.0, 8.5, 9.0, 9.5] as const;
 
@@ -54,14 +68,14 @@ const SAMPLE_COURSES: CourseRow[] = [
     id: "sample-2",
     name: "Operating Systems",
     credits: 4,
-    gradeCode: "A+",
+    gradeCode: "A+/A",
     gradePoints: 9,
   },
   {
     id: "sample-3",
     name: "Database Management Systems",
     credits: 3,
-    gradeCode: "A",
+    gradeCode: "A/B",
     gradePoints: 8,
   },
   {
@@ -93,6 +107,23 @@ function findGradeCodeForPoints(points: number): string {
   return match ? match.code : "CUSTOM";
 }
 
+function migrateGradeCode(rawCode: unknown, gradePoints: number): string {
+  if (typeof rawCode !== "string") {
+    return findGradeCodeForPoints(gradePoints);
+  }
+  const trimmed = rawCode.trim();
+  if (!trimmed) {
+    return findGradeCodeForPoints(gradePoints);
+  }
+  if (trimmed in LEGACY_GRADE_CODE_MAP) {
+    return LEGACY_GRADE_CODE_MAP[trimmed];
+  }
+  if (VALID_GRADE_CODES.has(trimmed)) {
+    return trimmed;
+  }
+  return findGradeCodeForPoints(gradePoints);
+}
+
 function sanitizeCourses(raw: unknown): CourseRow[] {
   if (!Array.isArray(raw)) return [];
   const valid: CourseRow[] = [];
@@ -107,10 +138,7 @@ function sanitizeCourses(raw: unknown): CourseRow[] {
       typeof record.gradePoints === "number"
         ? clampGradePoints(record.gradePoints)
         : 8;
-    const gradeCode =
-      typeof record.gradeCode === "string" && record.gradeCode.trim()
-        ? record.gradeCode
-        : findGradeCodeForPoints(gradePoints);
+    const gradeCode = migrateGradeCode(record.gradeCode, gradePoints);
     if (id) {
       valid.push({ id, name, credits, gradeCode, gradePoints });
     }
@@ -259,7 +287,7 @@ export default function CgpaWhatIfSimulatorTool() {
 
   const [newName, setNewName] = useState("");
   const [newCredits, setNewCredits] = useState(4);
-  const [newGradeCode, setNewGradeCode] = useState("A+");
+  const [newGradeCode, setNewGradeCode] = useState("A+/A");
   const [newGradePoints, setNewGradePoints] = useState(9);
 
   // --- Tab 2: CGPA What-If Target Simulator ---
@@ -547,7 +575,7 @@ export default function CgpaWhatIfSimulatorTool() {
                 >
                   {GRADE_SCALE.map((grade) => (
                     <option key={grade.code} value={grade.code}>
-                      {grade.code} ({grade.points})
+                      {grade.display} ({grade.points})
                     </option>
                   ))}
                   <option value="CUSTOM">Custom</option>
@@ -689,7 +717,7 @@ export default function CgpaWhatIfSimulatorTool() {
                         >
                           {GRADE_SCALE.map((grade) => (
                             <option key={grade.code} value={grade.code}>
-                              {grade.code}
+                              {grade.display}
                             </option>
                           ))}
                           <option value="CUSTOM">Custom</option>
@@ -747,7 +775,7 @@ export default function CgpaWhatIfSimulatorTool() {
                   key={grade.code}
                   className="rounded-md border border-zinc-200/80 bg-zinc-50 px-2 py-0.5 font-mono dark:border-zinc-800 dark:bg-zinc-900"
                 >
-                  {grade.code}={grade.points}
+                  {grade.display} = {grade.points}
                 </span>
               ))}
             </div>
@@ -967,7 +995,7 @@ export default function CgpaWhatIfSimulatorTool() {
                     : whatIf.status === "achieved"
                       ? `Your current ${currentCgpa.toFixed(2)} CGPA already puts you ahead of ${targetCgpa.toFixed(2)} — simply passing your remaining ${remainingCredits} credits keeps you above target.`
                       : whatIf.status === "tight"
-                        ? `You need ${whatIf.requiredSgpa?.toFixed(2)} SGPA across the remaining ${remainingCredits} credits — almost entirely S/O (10) and A+ (9) grades with zero slip-ups.`
+                        ? `You need ${whatIf.requiredSgpa?.toFixed(2)} SGPA across the remaining ${remainingCredits} credits — almost entirely S / O (10) and A+ / A (9) grades with zero slip-ups.`
                         : `Averaging ${whatIf.requiredSgpa?.toFixed(2)} SGPA over your remaining ${remainingCredits} credits will lift your final graduation CGPA to ${targetCgpa.toFixed(2)}.`}
               </p>
 

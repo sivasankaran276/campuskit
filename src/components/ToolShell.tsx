@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ChevronRight, ShieldCheck, Star } from "lucide-react";
+import { ShieldCheck, Sparkles, Star } from "lucide-react";
 import { ToolIcon } from "@/components/ToolIcon";
 import { useUserPrefs } from "@/context/UserPrefsContext";
+import { CATEGORY_VISUALS, isByokAiTool } from "@/lib/categoryStyles";
 import { cn } from "@/lib/utils";
 import { getCategorySlug } from "@/registry/tools";
 import type { ToolDefinition } from "@/registry/types";
@@ -17,55 +18,74 @@ export interface ToolShellProps {
 export function ToolShell({ tool, children }: ToolShellProps) {
   const { isFavorite, toggleFavorite } = useUserPrefs();
   const favorited = isFavorite(tool.slug);
+  const visual = CATEGORY_VISUALS[tool.category];
+  const byok = isByokAiTool(tool);
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
       <nav
         aria-label="Breadcrumb"
-        className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400"
+        className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-muted-foreground"
       >
         <Link
           href="/"
-          className="rounded px-1 py-0.5 transition-colors hover:text-zinc-950 dark:hover:text-zinc-100"
+          className="rounded px-1 py-0.5 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           Home
         </Link>
-        <ChevronRight className="h-3.5 w-3.5 text-zinc-400 dark:text-zinc-600" />
+        <span aria-hidden="true" className="text-border-strong">
+          /
+        </span>
         <Link
           href={`/#category-${getCategorySlug(tool.category)}`}
-          className="rounded px-1 py-0.5 text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-zinc-100"
+          className="inline-flex items-center gap-1.5 rounded px-1 py-0.5 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
+          <span
+            aria-hidden="true"
+            className={cn("h-1.5 w-1.5 rounded-full", visual.dotClass)}
+          />
           {tool.category}
         </Link>
-        <ChevronRight className="h-3.5 w-3.5 text-zinc-400 dark:text-zinc-600" />
-        <span
-          aria-current="page"
-          className="text-zinc-950 dark:text-zinc-100"
-        >
+        <span aria-hidden="true" className="text-border-strong">
+          /
+        </span>
+        <span aria-current="page" className="font-medium text-foreground">
           {tool.title}
         </span>
       </nav>
 
       <header className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-3.5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-900 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100">
+          <div
+            className={cn(
+              "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border",
+              visual.iconTileClass
+            )}
+          >
             <ToolIcon iconName={tool.iconName} className="h-5 w-5" />
           </div>
-          <div className="space-y-1">
-            <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+          <div className="min-w-0 space-y-1">
+            <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
               {tool.title}
             </h1>
-            <p className="max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+            <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
               {tool.shortDescription}
             </p>
           </div>
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50/90 px-3 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/60 dark:text-emerald-300">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            Runs Locally · Zero Uploads
-          </span>
+          {byok ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-accent-soft px-2.5 py-1 font-mono text-[11px] font-medium text-accent">
+              <Sparkles className="h-3 w-3" />
+              BYOK AI
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 font-mono text-[11px] font-medium text-muted-foreground">
+              <ShieldCheck className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+              Local Only
+            </span>
+          )}
 
           <button
             type="button"
@@ -77,18 +97,16 @@ export function ToolShell({ tool, children }: ToolShellProps) {
                 : `Add ${tool.title} to favorites`
             }
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+              "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
               favorited
-                ? "border-amber-300/90 bg-amber-50 text-amber-800 hover:bg-amber-100/80 dark:border-amber-800/80 dark:bg-amber-950/60 dark:text-amber-300 dark:hover:bg-amber-950"
-                : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800"
+                ? "border-accent/30 bg-accent-soft text-accent hover:bg-accent/15"
+                : "border-border bg-surface text-muted-foreground hover:border-border-strong hover:text-foreground"
             )}
           >
             <Star
               className={cn(
                 "h-3.5 w-3.5 transition-colors",
-                favorited
-                  ? "fill-amber-500 text-amber-500 dark:fill-amber-400 dark:text-amber-400"
-                  : "text-zinc-400 dark:text-zinc-500"
+                favorited ? "fill-current" : "text-muted-foreground"
               )}
             />
             {favorited ? "Favorited" : "Favorite"}
@@ -96,7 +114,7 @@ export function ToolShell({ tool, children }: ToolShellProps) {
         </div>
       </header>
 
-      <section className="mt-6 rounded-2xl border border-zinc-200/90 bg-white p-5 shadow-xs sm:p-6 dark:border-zinc-800 dark:bg-zinc-900/40">
+      <section className="mt-6 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-6">
         {children}
       </section>
     </div>
