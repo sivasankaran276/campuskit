@@ -25,6 +25,7 @@ import { RequestToolModal } from "@/components/RequestToolModal";
 import { SettingsModal } from "@/components/SettingsModal";
 import { ToolIcon } from "@/components/ToolIcon";
 import { useUserPrefs } from "@/context/UserPrefsContext";
+import { AUTHOR_NAME, GITHUB_URL, LINKEDIN_URL } from "@/lib/siteConfig";
 import { cn } from "@/lib/utils";
 import {
   getCategorySlug,
@@ -47,6 +48,32 @@ const CATEGORY_ICONS: Record<ToolCategory, ToolIconName> = {
   Career: "Briefcase",
   Utilities: "Wrench",
 };
+
+function LinkedInIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+    </svg>
+  );
+}
+
+function GitHubIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z" />
+    </svg>
+  );
+}
 
 interface SidebarNavProps {
   collapsed: boolean;
@@ -371,6 +398,57 @@ function SidebarChrome({
           <MessageSquarePlus className="h-4 w-4 shrink-0" />
           {!collapsed ? <span className="truncate">Request a Tool</span> : null}
         </button>
+
+        <div
+          className={cn(
+            "mt-1 border-t border-zinc-200/70 pt-2 dark:border-zinc-800/70",
+            collapsed
+              ? "flex flex-col items-center gap-1"
+              : "flex items-center justify-between gap-2 px-2.5 py-0.5"
+          )}
+        >
+          {!collapsed ? (
+            <a
+              href={LINKEDIN_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="truncate text-[11px] text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+            >
+              Built by{" "}
+              <span className="font-medium text-zinc-700 dark:text-zinc-300">
+                {AUTHOR_NAME}
+              </span>
+            </a>
+          ) : null}
+
+          <div
+            className={cn(
+              "flex shrink-0 items-center",
+              collapsed ? "flex-col gap-1" : "gap-1"
+            )}
+          >
+            <a
+              href={LINKEDIN_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${AUTHOR_NAME} on LinkedIn`}
+              title={`Built by ${AUTHOR_NAME} · LinkedIn`}
+              className="inline-flex h-6 w-6 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-800 dark:text-zinc-500 dark:hover:bg-zinc-900 dark:hover:text-zinc-200"
+            >
+              <LinkedInIcon className="h-3.5 w-3.5" />
+            </a>
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${AUTHOR_NAME} on GitHub`}
+              title={`${AUTHOR_NAME} · GitHub Profile`}
+              className="inline-flex h-6 w-6 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-800 dark:text-zinc-500 dark:hover:bg-zinc-900 dark:hover:text-zinc-200"
+            >
+              <GitHubIcon className="h-3.5 w-3.5" />
+            </a>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -512,6 +590,53 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>
 
         <main className="flex-1">{children}</main>
+
+        <footer className="border-t border-zinc-200/70 px-4 py-3.5 sm:px-6 dark:border-zinc-800/70">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+            <div className="flex items-center gap-2">
+              <a
+                href={LINKEDIN_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-colors hover:text-zinc-950 dark:hover:text-zinc-100"
+              >
+                Built by{" "}
+                <span className="font-medium text-zinc-700 dark:text-zinc-300">
+                  {AUTHOR_NAME}
+                </span>
+              </a>
+              <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">
+                ·
+              </span>
+              <div className="flex items-center gap-1">
+                <a
+                  href={LINKEDIN_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${AUTHOR_NAME} on LinkedIn`}
+                  title="LinkedIn Profile"
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-800 dark:text-zinc-500 dark:hover:bg-zinc-900 dark:hover:text-zinc-200"
+                >
+                  <LinkedInIcon className="h-3.5 w-3.5" />
+                </a>
+                <a
+                  href={GITHUB_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${AUTHOR_NAME} on GitHub`}
+                  title="GitHub Profile"
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-800 dark:text-zinc-500 dark:hover:bg-zinc-900 dark:hover:text-zinc-200"
+                >
+                  <GitHubIcon className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            </div>
+
+            <span className="text-[11px] text-zinc-400 dark:text-zinc-500">
+              100% client-side · Zero uploads
+            </span>
+          </div>
+        </footer>
       </div>
 
       <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} />

@@ -25,6 +25,12 @@ import {
   testProviderKey,
   type AiProvider,
 } from "@/lib/byokAi";
+import {
+  APP_VERSION,
+  AUTHOR_NAME,
+  GITHUB_URL,
+  LINKEDIN_URL,
+} from "@/lib/siteConfig";
 import { cn } from "@/lib/utils";
 
 interface TestFeedback {
@@ -568,6 +574,45 @@ function SettingsModalContent({ onClose }: { onClose: () => void }) {
                 All local CampusKit browser data has been cleared.
               </p>
             ) : null}
+          </div>
+
+          <div className="border-t border-zinc-200/80 pt-5 dark:border-zinc-800/80">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200/80 bg-zinc-50/70 px-3.5 py-3 dark:border-zinc-800 dark:bg-zinc-900/50">
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-2">
+                  <h3 className="text-xs font-semibold text-zinc-950 dark:text-zinc-50">
+                    About CampusKit
+                  </h3>
+                  <span className="rounded-md bg-zinc-200/80 px-1.5 py-0.5 font-mono text-[10px] font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                    {APP_VERSION}
+                  </span>
+                </div>
+                <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                  100% client-side · Zero tracking · Built by {AUTHOR_NAME}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <a
+                  href={LINKEDIN_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-100"
+                >
+                  LinkedIn
+                  <ExternalLink className="h-3 w-3 text-zinc-400" />
+                </a>
+                <a
+                  href={GITHUB_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-100"
+                >
+                  GitHub
+                  <ExternalLink className="h-3 w-3 text-zinc-400" />
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </div>
