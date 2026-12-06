@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
+  ClipboardCheck,
   FileCode2,
   FileSpreadsheet,
   FileText,
@@ -41,6 +42,7 @@ interface OfficeDetection {
 interface DroppedPayload {
   files: File[];
   text: string | null;
+  fromClipboard?: boolean;
 }
 
 interface DetectionResult {
@@ -295,8 +297,50 @@ function isEditableTarget(target: EventTarget | null): boolean {
     tag === "INPUT" ||
     tag === "TEXTAREA" ||
     tag === "SELECT" ||
-    target.isContentEditable
+    target.isContentEditable ||
+    target.closest("[contenteditable='true'], [contenteditable='']") !== null
   );
+}
+
+function normalizePastedFile(file: File, index: number): File {
+  const trimmedName = file.name.trim();
+  const rawType = file.type.trim().toLowerCase();
+  const isImage = rawType.startsWith("image/");
+  const isGenericScreenshot =
+    isImage &&
+    (trimmedName === "" ||
+      /^image(\.[a-z0-9]+)?$/i.test(trimmedName) ||
+      /^blob$/i.test(trimmedName));
+
+  if (isGenericScreenshot) {
+    const ext =
+      rawType === "image/jpeg"
+        ? "jpg"
+        : rawType === "image/webp"
+          ? "webp"
+          : rawType === "image/gif"
+            ? "gif"
+            : "png";
+    const baseName =
+      index === 0 ? "pasted-screenshot" : `pasted-screenshot-${index + 1}`;
+    return new File([file], `${baseName}.${ext}`, {
+      type: rawType || "image/png",
+      lastModified: file.lastModified || Date.now(),
+    });
+  }
+
+  if (trimmedName === "") {
+    return new File(
+      [file],
+      index === 0 ? "pasted-screenshot.png" : `pasted-file-${index + 1}`,
+      {
+        type: rawType || "image/png",
+        lastModified: file.lastModified || Date.now(),
+      }
+    );
+  }
+
+  return file;
 }
 
 function DetectedKindIcon({
@@ -388,28 +432,39 @@ export function UniversalDropzone() {
       const clipboard = event.clipboardData;
       if (!clipboard) return;
 
-      const pastedFiles: File[] = [];
+      const rawPastedFiles: File[] = [];
       if (clipboard.files && clipboard.files.length > 0) {
-        pastedFiles.push(...Array.from(clipboard.files));
+        rawPastedFiles.push(...Array.from(clipboard.files));
       } else if (clipboard.items && clipboard.items.length > 0) {
         for (const item of Array.from(clipboard.items)) {
           if (item.kind === "file") {
             const file = item.getAsFile();
-            if (file) pastedFiles.push(file);
+            if (file) rawPastedFiles.push(file);
           }
         }
       }
 
-      if (pastedFiles.length > 0) {
+      if (rawPastedFiles.length > 0) {
         event.preventDefault();
-        setPayload({ files: pastedFiles, text: null });
+        const normalizedFiles = rawPastedFiles.map((file, idx) =>
+          normalizePastedFile(file, idx)
+        );
+        setPayload({
+          files: normalizedFiles,
+          text: null,
+          fromClipboard: true,
+        });
         return;
       }
 
       const pastedText = clipboard.getData("text/plain");
       if (pastedText && pastedText.trim().length > 0) {
         event.preventDefault();
-        setPayload({ files: [], text: pastedText });
+        setPayload({
+          files: [],
+          text: pastedText,
+          fromClipboard: true,
+        });
       }
     };
 
@@ -572,6 +627,15 @@ export function UniversalDropzone() {
                       <span className="inline-flex items-center rounded border border-accent/25 bg-accent-soft px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-accent uppercase">
                         {detection?.badgeLabel}
                       </span>
+                      {payload.fromClipboard ? (
+                        <span
+                          role="status"
+                          className="inline-flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-400/12 dark:text-emerald-300"
+                        >
+                          <ClipboardCheck className="h-3 w-3 shrink-0" />
+                          Pasted from clipboard
+                        </span>
+                      ) : null}
                       <span className="truncate font-mono text-xs font-medium text-foreground">
                         {detection?.summary}
                       </span>
@@ -699,6 +763,13 @@ export function UniversalDropzone() {
               </div>
             </div>
           ) : null}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 pt-2 pb-0.5 font-mono text-[11px] text-muted-foreground">
+          <span>Drop files or press Ctrl+V to paste a screenshot</span>
+          <span className="hidden text-[10px] text-muted-foreground/75 sm:inline">
+            Processed 100% locally in your browser
+          </span>
         </div>
       </div>
     </div>

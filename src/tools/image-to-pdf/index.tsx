@@ -15,6 +15,7 @@ import {
   Upload,
 } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
+import { NextToolChain } from "@/components/NextToolChain";
 import { useFileHandoff } from "@/context/FileHandoffContext";
 import { cn } from "@/lib/utils";
 
@@ -196,6 +197,19 @@ async function prepareImageForPdf(
   };
 }
 
+function bytesToPdfFile(bytes: Uint8Array, filename: string): File {
+  const arrayBuffer = bytes.buffer.slice(
+    bytes.byteOffset,
+    bytes.byteOffset + bytes.byteLength
+  ) as ArrayBuffer;
+  const normalizedName = filename.endsWith(".pdf")
+    ? filename
+    : `${filename}.pdf`;
+  return new File([arrayBuffer], normalizedName, {
+    type: "application/pdf",
+  });
+}
+
 function downloadPdfBytes(bytes: Uint8Array, filename: string) {
   const arrayBuffer = bytes.buffer.slice(
     bytes.byteOffset,
@@ -230,6 +244,7 @@ export default function ImageToPdfTool() {
   const [lastResult, setLastResult] = useState<{
     pages: number;
     sizeBytes: number;
+    file: File;
   } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -440,6 +455,7 @@ export default function ImageToPdfTool() {
       setLastResult({
         pages: pdfDoc.getPageCount(),
         sizeBytes: pdfBytes.byteLength,
+        file: bytesToPdfFile(pdfBytes, safeName),
       });
     } catch {
       setErrorMessage(
@@ -841,9 +857,22 @@ export default function ImageToPdfTool() {
       ) : null}
 
       {lastResult ? (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-xs font-medium text-emerald-800 dark:border-emerald-900/70 dark:bg-emerald-950/50 dark:text-emerald-300">
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
-          Created a {lastResult.pages}-page PDF ({formatBytes(lastResult.sizeBytes)}) and started download.
+        <div className="space-y-3">
+          <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-xs font-medium text-emerald-800 dark:border-emerald-900/70 dark:bg-emerald-950/50 dark:text-emerald-300">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            Created a {lastResult.pages}-page PDF ({formatBytes(lastResult.sizeBytes)}) and started download.
+          </div>
+          <NextToolChain
+            file={lastResult.file}
+            targets={[
+              { slug: "pdf-compress", label: "Compress this PDF" },
+              {
+                slug: "pdf-watermark-numbers",
+                label: "Add Page Numbers / Watermark",
+              },
+              { slug: "pdf-merge", label: "Merge with another PDF" },
+            ]}
+          />
         </div>
       ) : null}
     </div>

@@ -6,6 +6,7 @@ import {
   Cpu,
   Lightbulb,
   Plus,
+  Sparkles,
   Trash2,
   Zap,
 } from "lucide-react";
@@ -355,42 +356,107 @@ export default function ElectronicsLabSuiteTool() {
   const activeLedColor =
     LED_PRESETS.find((p) => p.id === ledPreset)?.hex ?? "#ef4444";
 
+  const handleTryExample = () => {
+    if (activeTab === "ohm") {
+      setKnownPair(["V", "R"]);
+      setVUnit("V");
+      setIUnit("mA");
+      setRUnit("ohm");
+      setPUnit("mW");
+      setOhmInputs({ V: "5", I: "15.15", R: "330", P: "75.76" });
+    } else if (activeTab === "led") {
+      setLedVs(5);
+      setLedPreset("red");
+      setLedVf(2.0);
+      setLedIfMa(20);
+      setLedCount(1);
+    } else if (activeTab === "timer555") {
+      setT555Mode("astable");
+      setT555R1(4.7);
+      setT555R1Unit("kohm");
+      setT555R2(4.7);
+      setT555R2Unit("kohm");
+      setT555C(100);
+      setT555CUnit("nF");
+    } else {
+      if (combKind === "resistor") {
+        setCombItems([
+          { id: "ex-r1", value: 10, unit: "kohm" },
+          { id: "ex-r2", value: 10, unit: "kohm" },
+          { id: "ex-r3", value: 4.7, unit: "kohm" },
+        ]);
+      } else if (combKind === "capacitor") {
+        setCombItems([
+          { id: "ex-c1", value: 100, unit: "nF" },
+          { id: "ex-c2", value: 100, unit: "nF" },
+          { id: "ex-c3", value: 47, unit: "nF" },
+        ]);
+      } else {
+        setCombItems([
+          { id: "ex-l1", value: 10, unit: "mH" },
+          { id: "ex-l2", value: 22, unit: "mH" },
+        ]);
+      }
+    }
+  };
+
+  const exampleTooltip =
+    activeTab === "timer555"
+      ? "Load 1 kHz 555 Astable example (4.7 kΩ, 4.7 kΩ, 100 nF)"
+      : activeTab === "led"
+        ? "Load 5V Red LED example (Vf = 2.0 V, If = 20 mA)"
+        : activeTab === "ohm"
+          ? "Load 5V / 330 Ω breadboard example"
+          : "Load standard lab component values";
+
   return (
     <div className="space-y-6">
-      <div
-        role="tablist"
-        aria-label="Electronics Lab Suite tabs"
-        className="flex flex-wrap gap-1.5 rounded-xl border border-zinc-200 bg-zinc-100/80 p-1 dark:border-zinc-800 dark:bg-zinc-900"
-      >
-        {(
-          [
-            { id: "ohm", label: "Ohm's Law & Power", icon: Zap },
-            { id: "led", label: "LED Resistor", icon: Lightbulb },
-            { id: "timer555", label: "555 Timer", icon: Activity },
-            { id: "combiner", label: "Series / Parallel", icon: Cpu },
-          ] as const
-        ).map((tab) => {
-          const Icon = tab.icon;
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setActiveTab(tab.id)}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all",
-                active
-                  ? "bg-white text-zinc-950 shadow-2xs dark:bg-zinc-800 dark:text-zinc-50"
-                  : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
-              )}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              {tab.label}
-            </button>
-          );
-        })}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div
+          role="tablist"
+          aria-label="Electronics Lab Suite tabs"
+          className="flex flex-wrap gap-1.5 rounded-xl border border-zinc-200 bg-zinc-100/80 p-1 dark:border-zinc-800 dark:bg-zinc-900"
+        >
+          {(
+            [
+              { id: "ohm", label: "Ohm's Law & Power", icon: Zap },
+              { id: "led", label: "LED Resistor", icon: Lightbulb },
+              { id: "timer555", label: "555 Timer", icon: Activity },
+              { id: "combiner", label: "Series / Parallel", icon: Cpu },
+            ] as const
+          ).map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveTab(tab.id)}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all",
+                  active
+                    ? "bg-white text-zinc-950 shadow-2xs dark:bg-zinc-800 dark:text-zinc-50"
+                    : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+                )}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          onClick={handleTryExample}
+          title={exampleTooltip}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
+        >
+          <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+          Try Example
+        </button>
       </div>
 
       {/* TAB 1: OHM'S LAW & POWER */}

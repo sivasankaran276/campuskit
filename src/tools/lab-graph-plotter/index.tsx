@@ -7,6 +7,7 @@ import {
   Download,
   FileCode2,
   Plus,
+  Sparkles,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -439,7 +440,7 @@ export default function LabGraphPlotterTool() {
     return { xAxis, yAxis, mappedPoints, trendCoords };
   }, [sortedPoints, regression]);
 
-  const loadPreset = (preset: DatasetPreset) => {
+  const loadPreset = (preset: DatasetPreset, notice?: string) => {
     setRows(preset.points.map(([x, y]) => makeRow(x, y)));
     setTitle(preset.title);
     setXLabel(preset.xLabel);
@@ -448,7 +449,8 @@ export default function LabGraphPlotterTool() {
     setYUnit(preset.yUnit);
     setPlotMode(preset.mode);
     setShowTrendline(preset.showTrendline);
-    setImportNotice(null);
+    setShowEquationBox(true);
+    setImportNotice(notice ?? null);
   };
 
   const handleRowChange = (id: string, field: "x" | "y", value: string) => {
@@ -568,6 +570,25 @@ export default function LabGraphPlotterTool() {
           event.target.value = "";
         }}
       />
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-zinc-500 dark:text-zinc-400">
+          Enter X–Y readings, import CSV, or test with sample experimental data.
+        </p>
+        <button
+          type="button"
+          onClick={() =>
+            loadPreset(
+              OHMS_LAW_PRESET,
+              "Loaded sample Ohm's Law calibration dataset (9 points) with linear fit."
+            )
+          }
+          className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
+        >
+          <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+          Load Sample Lab Data
+        </button>
+      </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/60">

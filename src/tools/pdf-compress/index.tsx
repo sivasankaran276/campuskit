@@ -14,6 +14,7 @@ import {
   Upload,
 } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
+import { NextToolChain } from "@/components/NextToolChain";
 import { useFileHandoff } from "@/context/FileHandoffContext";
 import { cn } from "@/lib/utils";
 
@@ -94,6 +95,19 @@ function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function bytesToPdfFile(bytes: Uint8Array, filename: string): File {
+  const arrayBuffer = bytes.buffer.slice(
+    bytes.byteOffset,
+    bytes.byteOffset + bytes.byteLength
+  ) as ArrayBuffer;
+  const normalizedName = filename.endsWith(".pdf")
+    ? filename
+    : `${filename}.pdf`;
+  return new File([arrayBuffer], normalizedName, {
+    type: "application/pdf",
+  });
 }
 
 function downloadPdfBytes(bytes: Uint8Array, filename: string) {
@@ -265,6 +279,11 @@ export default function PdfCompressTool() {
     if (!loadedPdf) return "document";
     return loadedPdf.file.name.replace(/\.pdf$/i, "") || "document";
   }, [loadedPdf]);
+
+  const compressedFile = useMemo(() => {
+    if (!result) return null;
+    return bytesToPdfFile(result.bytes, `${baseFileStem}-compressed.pdf`);
+  }, [result, baseFileStem]);
 
   const handleReset = () => {
     setLoadedPdf(null);
@@ -609,8 +628,8 @@ export default function PdfCompressTool() {
             </div>
           ) : (
             <div className="space-y-4 rounded-xl border border-zinc-200 bg-zinc-50/60 p-4 dark:border-zinc-800 dark:bg-zinc-950/50">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-                <div className="flex-1 space-y-1.5">
+              <div className="space-y-3">
+                <div className="space-y-1.5">
                   <label
                     htmlFor="pdf-compress-target"
                     className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
@@ -649,29 +668,38 @@ export default function PdfCompressTool() {
 
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
-                    Quick caps:
+                    Portal caps:
                   </span>
                   {(
                     [
-                      { value: "200", unit: "KB", label: "200 KB" },
-                      { value: "500", unit: "KB", label: "500 KB" },
-                      { value: "1", unit: "MB", label: "1 MB" },
-                      { value: "2", unit: "MB", label: "2 MB" },
-                      { value: "5", unit: "MB", label: "5 MB" },
+                      { value: "200", unit: "KB", label: "200 KB (Portal Form)" },
+                      { value: "500", unit: "KB", label: "500 KB (Resume)" },
+                      { value: "1", unit: "MB", label: "1 MB (Assignment)" },
+                      { value: "2", unit: "MB", label: "2 MB (LMS Cap)" },
+                      { value: "5", unit: "MB", label: "5 MB (Lab Record)" },
                     ] as const
-                  ).map((chip) => (
-                    <button
-                      key={chip.label}
-                      type="button"
-                      onClick={() => {
-                        setTargetValue(chip.value);
-                        setTargetUnit(chip.unit);
-                      }}
-                      className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 font-mono text-[11px] font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                    >
-                      {chip.label}
-                    </button>
-                  ))}
+                  ).map((chip) => {
+                    const isActive =
+                      targetValue === chip.value && targetUnit === chip.unit;
+                    return (
+                      <button
+                        key={chip.label}
+                        type="button"
+                        onClick={() => {
+                          setTargetValue(chip.value);
+                          setTargetUnit(chip.unit);
+                        }}
+                        className={cn(
+                          "rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors",
+                          isActive
+                            ? "border-zinc-950 bg-zinc-950 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950"
+                            : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                        )}
+                      >
+                        {chip.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -830,6 +858,17 @@ export default function PdfCompressTool() {
                   </button>
                 </div>
               </div>
+
+              <NextToolChain
+                file={compressedFile}
+                targets={[
+                  {
+                    slug: "pdf-watermark-numbers",
+                    label: "Add Page Numbers / Watermark",
+                  },
+                  { slug: "pdf-merge", label: "Merge PDF" },
+                ]}
+              />
             </div>
           ) : null}
         </div>

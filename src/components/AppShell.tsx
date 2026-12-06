@@ -609,7 +609,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="flex min-w-0 flex-1 flex-col">
           <main className="flex-1">{children}</main>
 
-          <footer className="border-t border-border/80 px-4 py-3.5 sm:px-6 lg:hidden">
+          <footer className="border-t border-border/80 px-4 pt-3.5 pb-20 sm:px-6 md:pb-3.5 lg:hidden">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
               <div className="flex items-center gap-2">
                 <a
@@ -656,6 +656,18 @@ export function AppShell({ children }: { children: ReactNode }) {
           </footer>
         </div>
       </div>
+
+      {!mobileMenuOpen && !commandOpen ? (
+        <button
+          type="button"
+          onClick={() => setCommandOpen(true)}
+          aria-label="Search tools"
+          className="fixed right-5 bottom-5 z-40 inline-flex h-11 items-center gap-2 rounded-full border border-border-strong bg-foreground px-4 text-xs font-semibold text-background shadow-lg shadow-black/20 transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background md:hidden"
+        >
+          <Search className="h-4 w-4 text-accent" />
+          <span>Search</span>
+        </button>
+      ) : null}
 
       <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} />
       <SettingsModal />

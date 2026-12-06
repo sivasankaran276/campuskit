@@ -1,13 +1,15 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   Check,
   Copy,
   Grid3x3,
+  Link2,
   RotateCcw,
   Shuffle,
+  Sparkles,
   Table as TableIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -555,14 +557,142 @@ function createDefaultCells(varCount: VarCount): CellValue[] {
   return arr;
 }
 
+function createTextbookExampleCells(): CellValue[] {
+  const arr: CellValue[] = Array.from({ length: 16 }, () => 0);
+  // Classic 4-var textbook K-Map: Σm(0,1,2,5,8,9,10) + Σd(4,14)
+  [0, 1, 2, 5, 8, 9, 10].forEach((m) => {
+    arr[m] = 1;
+  });
+  [4, 14].forEach((m) => {
+    arr[m] = "X";
+  });
+  return arr;
+}
+
+function encodeKmapShareState(
+  tab: StudioTab,
+  varCount: VarCount,
+  cells: CellValue[],
+  exprInput: string
+): string {
+  const total = 1 << varCount;
+  const cellStr = cells
+    .slice(0, total)
+    .map((c) => (c === 1 ? "1" : c === "X" ? "X" : "0"))
+    .join("");
+  if (tab === "expression") {
+    return `e.${varCount}.${cellStr}.${encodeURIComponent(exprInput.slice(0, 200))}`;
+  }
+  return `k.${varCount}.${cellStr}`;
+}
+
+function decodeKmapShareHash(hash: string): {
+  tab: StudioTab;
+  varCount: VarCount;
+  cells: CellValue[];
+  exprInput?: string;
+} | null {
+  try {
+    const match = /^#s=(.+)$/.exec(hash.trim());
+    if (!match) return null;
+    const parts = match[1].split(".");
+    if (parts.length < 3) return null;
+
+    const mode = parts[0];
+    if (mode !== "k" && mode !== "e") return null;
+
+    const parsedVarCount = Number(parts[1]);
+    if (parsedVarCount !== 2 && parsedVarCount !== 3 && parsedVarCount !== 4) {
+      return null;
+    }
+
+    const expectedLen = 1 << parsedVarCount;
+    const cellStr = parts[2];
+    if (cellStr.length !== expectedLen || !/^[01X]+$/.test(cellStr)) {
+      return null;
+    }
+
+    const parsedCells: CellValue[] = cellStr
+      .split("")
+      .map((ch) => (ch === "1" ? 1 : ch === "X" ? "X" : 0));
+
+    if (mode === "k") {
+      if (parts.length !== 3) return null;
+      return {
+        tab: "kmap",
+        varCount: parsedVarCount,
+        cells: parsedCells,
+      };
+    }
+
+    const encodedExpr = parts.slice(3).join(".");
+    const decodedExpr = decodeURIComponent(encodedExpr).slice(0, 200);
+    return {
+      tab: "expression",
+      varCount: parsedVarCount,
+      cells: parsedCells,
+      exprInput: decodedExpr || "A'B + C(A ^ B)",
+    };
+  } catch {
+    return null;
+  }
+}
+
 export default function KmapBooleanStudioTool() {
   const [activeTab, setActiveTab] = useState<StudioTab>("kmap");
   const [varCount, setVarCount] = useState<VarCount>(4);
   const [cells, setCells] = useState<CellValue[]>(() => createDefaultCells(4));
   const [hoveredGroupIdx, setHoveredGroupIdx] = useState<number | null>(null);
   const [copiedSop, setCopiedSop] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   const [exprInput, setExprInput] = useState("A'B + C(A ^ B)");
+
+  useEffect(() => {
+    const hydrateFromHash = () => {
+      const parsed = decodeKmapShareHash(window.location.hash);
+      if (!parsed) return;
+      setActiveTab(parsed.tab);
+      setVarCount(parsed.varCount);
+      setCells(parsed.cells);
+      setHoveredGroupIdx(null);
+      if (parsed.exprInput !== undefined) {
+        setExprInput(parsed.exprInput);
+      }
+    };
+
+    const timer = window.setTimeout(hydrateFromHash, 0);
+    window.addEventListener("hashchange", hydrateFromHash);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("hashchange", hydrateFromHash);
+    };
+  }, []);
+
+  const handleTryExample = () => {
+    setActiveTab("kmap");
+    setVarCount(4);
+    setCells(createTextbookExampleCells());
+    setHoveredGroupIdx(null);
+  };
+
+  const handleCopyShareLink = async () => {
+    try {
+      const encoded = encodeKmapShareState(activeTab, varCount, cells, exprInput);
+      const hash = `#s=${encoded}`;
+      const shareUrl = `${window.location.origin}${window.location.pathname}${window.location.search}${hash}`;
+      try {
+        window.history.replaceState(null, "", hash);
+      } catch {
+        // Ignore history restrictions
+      }
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 1800);
+    } catch {
+      // Ignore clipboard errors in restricted contexts
+    }
+  };
 
   const handleChangeVarCount = (nextCount: VarCount) => {
     setVarCount(nextCount);
@@ -663,38 +793,75 @@ export default function KmapBooleanStudioTool() {
 
   return (
     <div className="space-y-6">
-      <div
-        role="tablist"
-        aria-label="K-Map and Boolean studio tabs"
-        className="flex flex-wrap gap-1.5 rounded-xl border border-zinc-200 bg-zinc-100/80 p-1 dark:border-zinc-800 dark:bg-zinc-900"
-      >
-        {(
-          [
-            { id: "kmap", label: "Interactive K-Map", icon: Grid3x3 },
-            { id: "expression", label: "Expression → Truth Table", icon: TableIcon },
-          ] as const
-        ).map((tab) => {
-          const Icon = tab.icon;
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setActiveTab(tab.id)}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all",
-                active
-                  ? "bg-white text-zinc-950 shadow-2xs dark:bg-zinc-800 dark:text-zinc-50"
-                  : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
-              )}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              {tab.label}
-            </button>
-          );
-        })}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div
+          role="tablist"
+          aria-label="K-Map and Boolean studio tabs"
+          className="flex flex-wrap gap-1.5 rounded-xl border border-zinc-200 bg-zinc-100/80 p-1 dark:border-zinc-800 dark:bg-zinc-900"
+        >
+          {(
+            [
+              { id: "kmap", label: "Interactive K-Map", icon: Grid3x3 },
+              { id: "expression", label: "Expression → Truth Table", icon: TableIcon },
+            ] as const
+          ).map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveTab(tab.id)}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all",
+                  active
+                    ? "bg-white text-zinc-950 shadow-2xs dark:bg-zinc-800 dark:text-zinc-50"
+                    : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+                )}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleTryExample}
+            title="Load textbook 4-variable K-Map: Σm(0,1,2,5,8,9,10) + Σd(4,14)"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+            Try Example
+          </button>
+
+          <button
+            type="button"
+            onClick={handleCopyShareLink}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
+              copiedLink
+                ? "border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
+            )}
+          >
+            {copiedLink ? (
+              <>
+                <Check className="h-3.5 w-3.5" />
+                Link copied!
+              </>
+            ) : (
+              <>
+                <Link2 className="h-3.5 w-3.5" />
+                Copy Share Link
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
       {/* TAB 1: INTERACTIVE K-MAP */}

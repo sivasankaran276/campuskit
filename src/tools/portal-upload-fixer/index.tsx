@@ -17,8 +17,17 @@ import { useFileHandoff } from "@/context/FileHandoffContext";
 import { cn } from "@/lib/utils";
 
 type ActiveTab = "photo" | "signature";
-type PhotoPresetId = "gate" | "university" | "passport" | "custom";
-type SignatureTargetId = "10-20" | "20-50" | "transparent-png";
+type PhotoPresetId =
+  | "gate-nptel-photo"
+  | "gate-nptel-signature"
+  | "passport"
+  | "college-erp"
+  | "custom";
+type SignatureTargetId =
+  | "gate-nptel"
+  | "10-20"
+  | "20-50"
+  | "transparent-png";
 
 interface PhotoPreset {
   id: PhotoPresetId;
@@ -42,31 +51,40 @@ interface CompressionOutput {
 
 const PHOTO_PRESETS: readonly PhotoPreset[] = [
   {
-    id: "gate",
-    label: "GATE / Exam Portal",
-    sublabel: "480×640 · 20–50 KB",
-    width: 480,
-    height: 640,
-    minKB: 20,
-    maxKB: 50,
+    id: "gate-nptel-photo",
+    label: "GATE / NPTEL Photo",
+    sublabel: "200×230 px · ≤ 200 KB · JPG",
+    width: 200,
+    height: 230,
+    minKB: 5,
+    maxKB: 200,
   },
   {
-    id: "university",
-    label: "University Portal",
-    sublabel: "300×400 · 20–50 KB",
-    width: 300,
-    height: 400,
-    minKB: 20,
-    maxKB: 50,
+    id: "gate-nptel-signature",
+    label: "GATE / NPTEL Signature",
+    sublabel: "560×160 px · ≤ 80 KB · JPG",
+    width: 560,
+    height: 160,
+    minKB: 4,
+    maxKB: 80,
   },
   {
     id: "passport",
-    label: "Passport 3.5×4.5 cm",
-    sublabel: "413×531 · 20–100 KB",
+    label: "Passport 35×45 mm",
+    sublabel: "413×531 px · ≤ 100 KB · JPG",
     width: 413,
     height: 531,
-    minKB: 20,
+    minKB: 10,
     maxKB: 100,
+  },
+  {
+    id: "college-erp",
+    label: "College ERP Avatar",
+    sublabel: "300×300 px · ≤ 50 KB · JPG",
+    width: 300,
+    height: 300,
+    minKB: 5,
+    maxKB: 50,
   },
   {
     id: "custom",
@@ -86,7 +104,19 @@ const SIGNATURE_TARGETS: ReadonlyArray<{
   minKB: number;
   maxKB: number;
   transparent: boolean;
+  fixedWidth?: number;
+  fixedHeight?: number;
 }> = [
+  {
+    id: "gate-nptel",
+    label: "GATE / NPTEL",
+    sublabel: "560×160 · ≤ 80 KB JPG",
+    minKB: 4,
+    maxKB: 80,
+    transparent: false,
+    fixedWidth: 560,
+    fixedHeight: 160,
+  },
   {
     id: "10-20",
     label: "10–20 KB",
@@ -403,6 +433,36 @@ function renderCleanedSignatureCanvas(
   return trimmedCanvas;
 }
 
+function fitCanvasIntoBox(
+  source: HTMLCanvasElement,
+  targetWidth: number,
+  targetHeight: number
+): HTMLCanvasElement {
+  const out = document.createElement("canvas");
+  out.width = targetWidth;
+  out.height = targetHeight;
+  const ctx = out.getContext("2d");
+  if (!ctx) return out;
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, targetWidth, targetHeight);
+
+  const padX = Math.round(targetWidth * 0.04);
+  const padY = Math.round(targetHeight * 0.08);
+  const availW = Math.max(1, targetWidth - padX * 2);
+  const availH = Math.max(1, targetHeight - padY * 2);
+  const scale = Math.min(availW / source.width, availH / source.height);
+  const drawW = Math.max(1, Math.round(source.width * scale));
+  const drawH = Math.max(1, Math.round(source.height * scale));
+  const dx = Math.round((targetWidth - drawW) / 2);
+  const dy = Math.round((targetHeight - drawH) / 2);
+
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(source, dx, dy, drawW, drawH);
+  return out;
+}
+
 function triggerBlobDownload(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -432,11 +492,12 @@ export default function PortalUploadFixerTool() {
       ? { file: initialImageFile, url: URL.createObjectURL(initialImageFile) }
       : null
   );
-  const [photoPresetId, setPhotoPresetId] = useState<PhotoPresetId>("gate");
-  const [customWidth, setCustomWidth] = useState(480);
-  const [customHeight, setCustomHeight] = useState(640);
-  const [customMinKB, setCustomMinKB] = useState(20);
-  const [customMaxKB, setCustomMaxKB] = useState(50);
+  const [photoPresetId, setPhotoPresetId] =
+    useState<PhotoPresetId>("gate-nptel-photo");
+  const [customWidth, setCustomWidth] = useState(200);
+  const [customHeight, setCustomHeight] = useState(230);
+  const [customMinKB, setCustomMinKB] = useState(5);
+  const [customMaxKB, setCustomMaxKB] = useState(200);
   const [zoom, setZoom] = useState(1);
   const [offsetX, setOffsetX] = useState(0);
   const [offsetY, setOffsetY] = useState(0);
@@ -452,7 +513,7 @@ export default function PortalUploadFixerTool() {
   const [bgThreshold, setBgThreshold] = useState(185);
   const [inkDarkness, setInkDarkness] = useState(60);
   const [autoTrim, setAutoTrim] = useState(true);
-  const [sigTarget, setSigTarget] = useState<SignatureTargetId>("10-20");
+  const [sigTarget, setSigTarget] = useState<SignatureTargetId>("gate-nptel");
   const [sigOutput, setSigOutput] = useState<CompressionOutput | null>(null);
   const [sigBusy, setSigBusy] = useState(false);
   const [sigDragging, setSigDragging] = useState(false);
@@ -659,6 +720,37 @@ export default function PortalUploadFixerTool() {
             return;
           }
 
+          if (targetSpec.fixedWidth && targetSpec.fixedHeight) {
+            const cleanCanvas = renderCleanedSignatureCanvas(
+              img,
+              bgThreshold,
+              inkDarkness,
+              false,
+              autoTrim,
+              Math.max(targetSpec.fixedWidth, targetSpec.fixedHeight) * 2
+            );
+            const fittedCanvas = fitCanvasIntoBox(
+              cleanCanvas,
+              targetSpec.fixedWidth,
+              targetSpec.fixedHeight
+            );
+            const attempt = await compressCanvasToJpegWindow(
+              fittedCanvas,
+              targetSpec.minKB,
+              targetSpec.maxKB
+            );
+            if (cancelled) return;
+            const previewUrl = URL.createObjectURL(attempt.blob);
+            setSigOutput((prev) => {
+              if (prev) {
+                URL.revokeObjectURL(prev.previewUrl);
+                ownedUrlsRef.current.delete(prev.previewUrl);
+              }
+              return { ...attempt, previewUrl };
+            });
+            return;
+          }
+
           const maxWidths = [700, 520, 400, 320];
           let chosen: Omit<CompressionOutput, "previewUrl"> | null = null;
           for (const maxW of maxWidths) {
@@ -771,7 +863,7 @@ export default function PortalUploadFixerTool() {
             <span className="block text-xs font-semibold tracking-wider text-zinc-400 uppercase dark:text-zinc-500">
               Portal Presets
             </span>
-            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
               {PHOTO_PRESETS.map((preset) => {
                 const active = photoPresetId === preset.id;
                 return (
@@ -941,7 +1033,12 @@ export default function PortalUploadFixerTool() {
                       style={{
                         aspectRatio: `${activePhotoSpec.width} / ${activePhotoSpec.height}`,
                       }}
-                      className="relative w-full max-w-[260px] overflow-hidden rounded-xl border-2 border-zinc-300 bg-white shadow-sm dark:border-zinc-700"
+                      className={cn(
+                        "relative w-full overflow-hidden rounded-xl border-2 border-zinc-300 bg-white shadow-sm dark:border-zinc-700",
+                        activePhotoSpec.width > activePhotoSpec.height
+                          ? "max-w-[360px]"
+                          : "max-w-[260px]"
+                      )}
                     >
                       <canvas
                         ref={photoPreviewCanvasRef}
@@ -1375,7 +1472,7 @@ export default function PortalUploadFixerTool() {
                     <span className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                       Output Preset
                     </span>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-2 gap-2">
                       {SIGNATURE_TARGETS.map((target) => {
                         const active = sigTarget === target.id;
                         return (

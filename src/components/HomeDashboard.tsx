@@ -204,7 +204,7 @@ export function HomeDashboard() {
   }, [selectedFilter, featuredTools, favoriteTools]);
 
   return (
-    <div className="w-full">
+    <div className="w-full overflow-x-clip">
       {/* Compact Hero with architectural radial-fading dot matrix */}
       <section className="bg-dot-grid border-b border-border/70">
         <div className="relative z-10 mx-auto w-full max-w-6xl space-y-6 px-4 pt-8 pb-8 sm:px-6 sm:pt-10 sm:pb-10">
@@ -242,7 +242,7 @@ export function HomeDashboard() {
         <div
           role="tablist"
           aria-label="Filter tools by category"
-          className="flex flex-wrap items-center gap-1.5"
+          className="no-scrollbar -mx-4 flex snap-x snap-mandatory flex-nowrap items-center gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
         >
           <button
             type="button"
@@ -250,7 +250,7 @@ export function HomeDashboard() {
             aria-selected={selectedFilter === "All"}
             onClick={() => handleSelectFilter("All")}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+              "inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
               selectedFilter === "All"
                 ? "border-foreground bg-foreground text-background"
                 : "border-border bg-surface text-muted-foreground hover:border-border-strong hover:text-foreground"
@@ -275,7 +275,7 @@ export function HomeDashboard() {
             aria-selected={selectedFilter === "Featured"}
             onClick={() => handleSelectFilter("Featured")}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+              "inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
               selectedFilter === "Featured"
                 ? "border-foreground bg-foreground text-background"
                 : "border-border bg-surface text-muted-foreground hover:border-border-strong hover:text-foreground"
@@ -308,7 +308,7 @@ export function HomeDashboard() {
               aria-selected={selectedFilter === "Favorites"}
               onClick={() => handleSelectFilter("Favorites")}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                "inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                 selectedFilter === "Favorites"
                   ? "border-foreground bg-foreground text-background"
                   : "border-border bg-surface text-muted-foreground hover:border-border-strong hover:text-foreground"
@@ -340,7 +340,7 @@ export function HomeDashboard() {
                 aria-selected={active}
                 onClick={() => handleSelectFilter(category)}
                 className={cn(
-                  "inline-flex scroll-mt-20 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                  "inline-flex shrink-0 snap-start scroll-mt-20 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                   active
                     ? "border-foreground bg-foreground text-background"
                     : "border-border bg-surface text-muted-foreground hover:border-border-strong hover:text-foreground"

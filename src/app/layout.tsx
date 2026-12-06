@@ -18,14 +18,29 @@ const jetBrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://campuskit-gules.vercel.app"),
   title: {
     default: "CampusKit",
     template: "%s · CampusKit",
   },
   description:
-    "Fast, private, 100% client-side student utilities. Runs locally in your browser with zero uploads.",
+    "Privacy-first student & engineering utilities. Zero uploads, offline PWA, 29 local tools.",
   authors: [{ name: AUTHOR_NAME, url: LINKEDIN_URL }],
   creator: AUTHOR_NAME,
+  openGraph: {
+    type: "website",
+    siteName: "CampusKit",
+    title: "CampusKit",
+    description:
+      "Privacy-first student & engineering utilities. Zero uploads.",
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "CampusKit",
+    description:
+      "Privacy-first student & engineering utilities. Zero uploads.",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

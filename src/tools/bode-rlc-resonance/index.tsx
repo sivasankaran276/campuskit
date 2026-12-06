@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Activity, Radio } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Activity, Check, Link2, Radio, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type AnalyzerTab = "rlc" | "bode";
@@ -71,8 +71,153 @@ function evalBodePoint(
   return { magDb, magLinear, phaseDeg };
 }
 
+type ParsedShareState =
+  | {
+      tab: "rlc";
+      topology: RlcTopology;
+      rlcR: number;
+      rlcRUnit: ResUnit;
+      rlcL: number;
+      rlcLUnit: IndUnit;
+      rlcC: number;
+      rlcCUnit: CapUnit;
+      testFreq: number;
+      testFreqUnit: FreqUnit;
+    }
+  | {
+      tab: "bode";
+      bodeModel: BodeModel;
+      cornerVal: number;
+      cornerUnit: FreqUnit;
+      bodeZeta: number;
+      cursorDecade: number;
+    };
+
+function isValidKey<T extends Record<string, number>>(
+  map: T,
+  key: string
+): key is Extract<keyof T, string> {
+  return Object.prototype.hasOwnProperty.call(map, key);
+}
+
+function encodeBodeRlcShareState(state: ParsedShareState): string {
+  if (state.tab === "rlc") {
+    return [
+      "rlc",
+      state.topology,
+      state.rlcR,
+      state.rlcRUnit,
+      state.rlcL,
+      state.rlcLUnit,
+      state.rlcC,
+      state.rlcCUnit,
+      state.testFreq,
+      state.testFreqUnit,
+    ].join(",");
+  }
+  return [
+    "bode",
+    state.bodeModel,
+    state.cornerVal,
+    state.cornerUnit,
+    state.bodeZeta,
+    state.cursorDecade,
+  ].join(",");
+}
+
+function decodeBodeRlcShareHash(hash: string): ParsedShareState | null {
+  try {
+    const match = /^#s=(.+)$/.exec(hash.trim());
+    if (!match) return null;
+    const parts = decodeURIComponent(match[1]).split(",");
+    const kind = parts[0];
+
+    if (kind === "rlc" && parts.length === 10) {
+      const topology = parts[1];
+      const rlcR = Number(parts[2]);
+      const rlcRUnit = parts[3];
+      const rlcL = Number(parts[4]);
+      const rlcLUnit = parts[5];
+      const rlcC = Number(parts[6]);
+      const rlcCUnit = parts[7];
+      const testFreq = Number(parts[8]);
+      const testFreqUnit = parts[9];
+
+      if (topology !== "series" && topology !== "parallel") return null;
+      if (
+        !Number.isFinite(rlcR) ||
+        rlcR <= 0 ||
+        !Number.isFinite(rlcL) ||
+        rlcL <= 0 ||
+        !Number.isFinite(rlcC) ||
+        rlcC <= 0 ||
+        !Number.isFinite(testFreq) ||
+        testFreq <= 0
+      ) {
+        return null;
+      }
+      if (
+        !isValidKey(RES_MULT, rlcRUnit) ||
+        !isValidKey(IND_MULT, rlcLUnit) ||
+        !isValidKey(CAP_MULT, rlcCUnit) ||
+        !isValidKey(FREQ_MULT, testFreqUnit)
+      ) {
+        return null;
+      }
+
+      return {
+        tab: "rlc",
+        topology,
+        rlcR,
+        rlcRUnit,
+        rlcL,
+        rlcLUnit,
+        rlcC,
+        rlcCUnit,
+        testFreq,
+        testFreqUnit,
+      };
+    }
+
+    if (kind === "bode" && parts.length === 6) {
+      const bodeModel = parts[1];
+      const cornerVal = Number(parts[2]);
+      const cornerUnit = parts[3];
+      const bodeZeta = Number(parts[4]);
+      const cursorDecade = Number(parts[5]);
+
+      if (bodeModel !== "lp1" && bodeModel !== "hp1" && bodeModel !== "lp2") {
+        return null;
+      }
+      if (
+        !Number.isFinite(cornerVal) ||
+        cornerVal <= 0 ||
+        !isValidKey(FREQ_MULT, cornerUnit) ||
+        !Number.isFinite(bodeZeta) ||
+        !Number.isFinite(cursorDecade)
+      ) {
+        return null;
+      }
+
+      return {
+        tab: "bode",
+        bodeModel,
+        cornerVal,
+        cornerUnit,
+        bodeZeta: Math.min(2.0, Math.max(0.08, bodeZeta)),
+        cursorDecade: Math.min(2, Math.max(-2, cursorDecade)),
+      };
+    }
+
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export default function BodeRlcResonanceTool() {
   const [activeTab, setActiveTab] = useState<AnalyzerTab>("rlc");
+  const [copiedLink, setCopiedLink] = useState(false);
 
   // --- Tab 1: RLC Resonance ---
   const [topology, setTopology] = useState<RlcTopology>("series");
@@ -273,40 +418,167 @@ export default function BodeRlcResonanceTool() {
   const cursorX = decToX(cursorDecade);
   const cornerX = decToX(0);
 
+  useEffect(() => {
+    const hydrateFromHash = () => {
+      const parsed = decodeBodeRlcShareHash(window.location.hash);
+      if (!parsed) return;
+      setActiveTab(parsed.tab);
+      if (parsed.tab === "rlc") {
+        setTopology(parsed.topology);
+        setRlcR(parsed.rlcR);
+        setRlcRUnit(parsed.rlcRUnit);
+        setRlcL(parsed.rlcL);
+        setRlcLUnit(parsed.rlcLUnit);
+        setRlcC(parsed.rlcC);
+        setRlcCUnit(parsed.rlcCUnit);
+        setTestFreq(parsed.testFreq);
+        setTestFreqUnit(parsed.testFreqUnit);
+      } else {
+        setBodeModel(parsed.bodeModel);
+        setCornerVal(parsed.cornerVal);
+        setCornerUnit(parsed.cornerUnit);
+        setBodeZeta(parsed.bodeZeta);
+        setCursorDecade(parsed.cursorDecade);
+      }
+    };
+
+    const timer = window.setTimeout(hydrateFromHash, 0);
+    window.addEventListener("hashchange", hydrateFromHash);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("hashchange", hydrateFromHash);
+    };
+  }, []);
+
+  const handleTryExample = () => {
+    // Underdamped 2nd-order RLC circuit: R = 100 Ω, L = 10 mH, C = 1 µF -> f0 ≈ 1.592 kHz, ζ = 0.5
+    setTopology("series");
+    setRlcR(100);
+    setRlcRUnit("ohm");
+    setRlcL(10);
+    setRlcLUnit("mH");
+    setRlcC(1);
+    setRlcCUnit("uF");
+    setTestFreq(1.592);
+    setTestFreqUnit("kHz");
+
+    setBodeModel("lp2");
+    setCornerVal(1.592);
+    setCornerUnit("kHz");
+    setBodeZeta(0.5);
+    setCursorDecade(0);
+  };
+
+  const handleCopyShareLink = async () => {
+    try {
+      const encoded =
+        activeTab === "rlc"
+          ? encodeBodeRlcShareState({
+              tab: "rlc",
+              topology,
+              rlcR,
+              rlcRUnit,
+              rlcL,
+              rlcLUnit,
+              rlcC,
+              rlcCUnit,
+              testFreq,
+              testFreqUnit,
+            })
+          : encodeBodeRlcShareState({
+              tab: "bode",
+              bodeModel,
+              cornerVal,
+              cornerUnit,
+              bodeZeta,
+              cursorDecade,
+            });
+      const hash = `#s=${encoded}`;
+      const shareUrl = `${window.location.origin}${window.location.pathname}${window.location.search}${hash}`;
+      try {
+        window.history.replaceState(null, "", hash);
+      } catch {
+        // Ignore history restrictions
+      }
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 1800);
+    } catch {
+      // Ignore clipboard errors in restricted contexts
+    }
+  };
+
   return (
     <div className="space-y-6">
-      <div
-        role="tablist"
-        aria-label="RLC and Bode visualizer tabs"
-        className="flex flex-wrap gap-1.5 rounded-xl border border-zinc-200 bg-zinc-100/80 p-1 dark:border-zinc-800 dark:bg-zinc-900"
-      >
-        {(
-          [
-            { id: "rlc", label: "RLC Resonance Analyzer", icon: Radio },
-            { id: "bode", label: "Interactive SVG Bode Plotter", icon: Activity },
-          ] as const
-        ).map((tab) => {
-          const Icon = tab.icon;
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setActiveTab(tab.id)}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all",
-                active
-                  ? "bg-white text-zinc-950 shadow-2xs dark:bg-zinc-800 dark:text-zinc-50"
-                  : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
-              )}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              {tab.label}
-            </button>
-          );
-        })}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div
+          role="tablist"
+          aria-label="RLC and Bode visualizer tabs"
+          className="flex flex-wrap gap-1.5 rounded-xl border border-zinc-200 bg-zinc-100/80 p-1 dark:border-zinc-800 dark:bg-zinc-900"
+        >
+          {(
+            [
+              { id: "rlc", label: "RLC Resonance Analyzer", icon: Radio },
+              { id: "bode", label: "Interactive SVG Bode Plotter", icon: Activity },
+            ] as const
+          ).map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveTab(tab.id)}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all",
+                  active
+                    ? "bg-white text-zinc-950 shadow-2xs dark:bg-zinc-800 dark:text-zinc-50"
+                    : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+                )}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleTryExample}
+            title="Load underdamped 2nd-order RLC example (R = 100 Ω, L = 10 mH, C = 1 µF)"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+            Try Example
+          </button>
+
+          <button
+            type="button"
+            onClick={handleCopyShareLink}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
+              copiedLink
+                ? "border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
+            )}
+          >
+            {copiedLink ? (
+              <>
+                <Check className="h-3.5 w-3.5" />
+                Link copied!
+              </>
+            ) : (
+              <>
+                <Link2 className="h-3.5 w-3.5" />
+                Copy Share Link
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
       {/* TAB 1: RLC RESONANCE ANALYZER */}
