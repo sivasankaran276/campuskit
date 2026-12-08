@@ -86,3 +86,69 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Clean right-edge fade mask for horizontally scrollable pill bars */
+.edge-fade-x {
+  mask-image: linear-gradient(
+    to right,
+    #000 0%,
+    #000 calc(100% - 28px),
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 0%,
+    #000 calc(100% - 28px),
+    transparent 100%
+  );
+}
+
+@media (min-width: 640px) {
+  .edge-fade-x-mobile {
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+}
+
+/* Subtle custom scrollbars on desktop pointer devices */
+@media (pointer: fine) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--border-strong);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: var(--muted-foreground);
+  }
+}
+
+/* Respect user motion preferences across all transitions and animations */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

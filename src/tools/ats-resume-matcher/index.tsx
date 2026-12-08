@@ -1246,12 +1246,10 @@ function ScoreRing({
           : "text-red-600 dark:text-red-400";
 
   return (
-    <div className="relative flex h-28 w-28 shrink-0 items-center justify-center">
+    <div className="relative flex h-22 w-22 shrink-0 items-center justify-center sm:h-28 sm:w-28">
       <svg
-        width={radius * 2}
-        height={radius * 2}
         viewBox={`0 0 ${radius * 2} ${radius * 2}`}
-        className="-rotate-90"
+        className="h-full w-full -rotate-90"
         aria-hidden="true"
       >
         <circle
@@ -1280,13 +1278,13 @@ function ScoreRing({
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
         <span
           className={cn(
-            "font-mono text-2xl font-bold tracking-tight tabular-nums",
+            "font-mono text-lg font-bold tracking-tight tabular-nums sm:text-2xl",
             textClass
           )}
         >
           {score === null ? emptyDisplay : `${score}%`}
         </span>
-        <span className="max-w-[74px] text-[10px] leading-tight font-medium text-zinc-500 dark:text-zinc-400">
+        <span className="max-w-[66px] text-[9px] leading-tight font-medium text-zinc-500 sm:max-w-[74px] sm:text-[10px] dark:text-zinc-400">
           {label}
         </span>
       </div>
@@ -1430,8 +1428,8 @@ export default function AtsResumeMatcherTool() {
         }}
       />
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <div className="space-y-2.5">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <div className="min-w-0 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label
               htmlFor="ats-resume-input"
@@ -1443,7 +1441,7 @@ export default function AtsResumeMatcherTool() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 sm:min-h-[34px] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
               >
                 <Upload className="h-3.5 w-3.5" />
                 Upload PDF
@@ -1456,7 +1454,7 @@ export default function AtsResumeMatcherTool() {
                   setTextSource("pasted");
                   setPdfError(null);
                 }}
-                className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 sm:min-h-[34px] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
               >
                 <FileText className="h-3.5 w-3.5" />
                 Sample
@@ -1471,7 +1469,7 @@ export default function AtsResumeMatcherTool() {
                     setPdfError(null);
                   }}
                   aria-label="Clear resume"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-500 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400"
+                  className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-500 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 sm:min-h-[34px] sm:min-w-[34px] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -1511,7 +1509,7 @@ export default function AtsResumeMatcherTool() {
 
             <textarea
               id="ats-resume-input"
-              rows={11}
+              rows={10}
               value={resumeText}
               onChange={(event) => {
                 setResumeText(event.target.value);
@@ -1520,8 +1518,8 @@ export default function AtsResumeMatcherTool() {
                   setTextSource("pasted");
                 }
               }}
-              placeholder="Drop a Resume PDF here or paste your resume text directly…"
-              className="block w-full resize-y rounded-xl bg-transparent p-3.5 text-xs leading-relaxed text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:text-zinc-100 dark:placeholder:text-zinc-500"
+              placeholder="Tap Upload PDF or paste your resume text directly…"
+              className="block w-full resize-y rounded-xl bg-transparent p-3.5 text-base leading-relaxed text-zinc-900 placeholder:text-zinc-400 focus:outline-none sm:text-sm dark:text-zinc-100 dark:placeholder:text-zinc-500"
             />
 
             {isExtractingPdf ? (
@@ -1541,7 +1539,7 @@ export default function AtsResumeMatcherTool() {
           ) : null}
         </div>
 
-        <div className="space-y-2.5">
+        <div className="min-w-0 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label
               htmlFor="ats-jd-input"
@@ -1566,7 +1564,7 @@ export default function AtsResumeMatcherTool() {
                       setSelectedPresetId("");
                     }
                   }}
-                  className="rounded-lg border border-zinc-200 bg-white py-1 pr-2.5 pl-7 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 focus:border-zinc-400 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                  className="min-h-[42px] rounded-lg border border-zinc-200 bg-white py-1.5 pr-3 pl-8 text-base font-medium text-zinc-700 transition-colors hover:bg-zinc-50 focus:border-zinc-400 focus:outline-none sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                 >
                   <option value="">Role Preset…</option>
                   {ROLE_PRESETS.map((preset) => (
@@ -1584,7 +1582,7 @@ export default function AtsResumeMatcherTool() {
                     setSelectedPresetId("");
                   }}
                   aria-label="Clear job description"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-500 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400"
+                  className="inline-flex min-h-[42px] min-w-[42px] items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-500 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 sm:min-h-[38px] sm:min-w-[38px] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -1595,14 +1593,14 @@ export default function AtsResumeMatcherTool() {
           <div className="rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
             <textarea
               id="ats-jd-input"
-              rows={11}
+              rows={10}
               value={jdText}
               onChange={(event) => {
                 setJdText(event.target.value);
                 setSelectedPresetId("");
               }}
               placeholder="Paste a Job Description or pick a role preset above to score keyword alignment…"
-              className="block w-full resize-y rounded-xl bg-transparent p-3.5 text-xs leading-relaxed text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:text-zinc-100 dark:placeholder:text-zinc-500"
+              className="block w-full resize-y rounded-xl bg-transparent p-3.5 text-base leading-relaxed text-zinc-900 placeholder:text-zinc-400 focus:outline-none sm:text-sm dark:text-zinc-100 dark:placeholder:text-zinc-500"
             />
           </div>
         </div>
@@ -1621,10 +1619,10 @@ export default function AtsResumeMatcherTool() {
         </div>
       ) : (
         <div className="space-y-6">
-          {/* Dual Score Summary: Job Relevance + Standalone ATS Formatting & Structure */}
-          <div className="grid gap-4 lg:grid-cols-2">
+          {/* Dual Score Summary: Compact 2-column grid on phones, spacious side-by-side on desktop */}
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
             {/* Job Relevance Card */}
-            <div className="flex flex-col items-center gap-5 rounded-2xl border border-zinc-200 bg-zinc-50/70 p-5 sm:flex-row dark:border-zinc-800 dark:bg-zinc-950/60">
+            <div className="flex min-w-0 flex-col items-center gap-3 rounded-2xl border border-zinc-200 bg-zinc-50/70 p-3 sm:flex-row sm:gap-5 sm:p-5 dark:border-zinc-800 dark:bg-zinc-950/60">
               <ScoreRing
                 score={analysis.jobRelevanceScore}
                 label={
@@ -1637,23 +1635,22 @@ export default function AtsResumeMatcherTool() {
                 emptyDisplay="—"
               />
 
-              <div className="flex-1 space-y-2 text-center sm:text-left">
+              <div className="min-w-0 flex-1 space-y-1.5 text-center sm:space-y-2 sm:text-left">
                 {analysis.jdStatus === "missing" ? (
                   <>
-                    <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                      <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
-                        Job Relevance: No JD
+                    <div className="flex flex-wrap items-center justify-center gap-1.5 sm:justify-start sm:gap-2">
+                      <h2 className="text-xs font-semibold text-zinc-950 sm:text-sm dark:text-zinc-50">
+                        Job Relevance
                       </h2>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-zinc-200 bg-white px-2 py-0.5 text-[11px] font-medium text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
-                        <Info className="h-3 w-3" />
+                      <span className="inline-flex items-center gap-1 rounded-full border border-zinc-200 bg-white px-2 py-0.5 text-[10px] font-medium text-zinc-600 sm:text-[11px] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+                        <Info className="h-3 w-3 shrink-0" />
                         Awaiting JD
                       </span>
                     </div>
-                    <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-                      Paste a Job Description or pick a role preset to score
-                      relevance.
+                    <p className="text-[11px] leading-relaxed text-zinc-600 sm:text-xs dark:text-zinc-400">
+                      Paste a JD or pick a role preset to score relevance.
                     </p>
-                    <div className="flex flex-wrap justify-center gap-1.5 pt-1 sm:justify-start">
+                    <div className="hidden flex-wrap justify-center gap-1.5 pt-1 sm:flex sm:justify-start">
                       {ROLE_PRESETS.map((preset) => (
                         <button
                           key={preset.id}
@@ -1668,37 +1665,35 @@ export default function AtsResumeMatcherTool() {
                   </>
                 ) : analysis.jdStatus === "no-keywords" ? (
                   <>
-                    <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                      <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
-                        Job Relevance: —
+                    <div className="flex flex-wrap items-center justify-center gap-1.5 sm:justify-start sm:gap-2">
+                      <h2 className="text-xs font-semibold text-zinc-950 sm:text-sm dark:text-zinc-50">
+                        Job Relevance
                       </h2>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-zinc-200 bg-white px-2 py-0.5 text-[11px] font-medium text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
-                        <Info className="h-3 w-3" />
-                        No skills extracted
+                      <span className="inline-flex items-center gap-1 rounded-full border border-zinc-200 bg-white px-2 py-0.5 text-[10px] font-medium text-zinc-600 sm:text-[11px] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+                        <Info className="h-3 w-3 shrink-0" />
+                        No skills
                       </span>
                     </div>
-                    <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-                      Only generic HR wording was found in the Job Description.
-                      Include concrete skills, tools, frameworks, or domain
-                      requirements to score relevance.
+                    <p className="text-[11px] leading-relaxed text-zinc-600 sm:text-xs dark:text-zinc-400">
+                      Add concrete skills, tools, or frameworks to the JD to score relevance.
                     </p>
                   </>
                 ) : (
                   <>
-                    <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                      <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+                    <div className="flex flex-wrap items-center justify-center gap-1.5 sm:justify-start sm:gap-2">
+                      <h2 className="text-xs font-semibold text-zinc-950 sm:text-sm dark:text-zinc-50">
                         {(analysis.jobRelevanceScore ?? 0) >= 75
-                          ? "Strong Job Relevance"
+                          ? "Strong Match"
                           : (analysis.jobRelevanceScore ?? 0) >= 50
-                            ? "Moderate Match — Room to Tailor"
-                            : "Low Keyword Alignment"}
+                            ? "Moderate Match"
+                            : "Low Alignment"}
                       </h2>
-                      <span className="rounded-full bg-zinc-200/80 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                      <span className="rounded-full bg-zinc-200/80 px-2 py-0.5 font-mono text-[10px] font-semibold text-zinc-700 tabular-nums sm:px-2.5 sm:text-[11px] dark:bg-zinc-800 dark:text-zinc-300">
                         {analysis.matched.length}/{analysis.totalJdKeywords}{" "}
-                        keywords
+                        <span className="hidden sm:inline">keywords</span>
                       </span>
                     </div>
-                    <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+                    <p className="hidden text-xs leading-relaxed text-zinc-600 sm:block dark:text-zinc-400">
                       {analysis.missing.length === 0
                         ? "Every meaningful skill and domain keyword from the JD appears in your resume."
                         : `Weighted toward technical skills. Cover missing terms like ${analysis.missing
@@ -1712,40 +1707,63 @@ export default function AtsResumeMatcherTool() {
             </div>
 
             {/* Standalone ATS Formatting & Resume Structure Score Card */}
-            <div className="flex flex-col items-center gap-5 rounded-2xl border border-zinc-200 bg-zinc-50/70 p-5 sm:flex-row dark:border-zinc-800 dark:bg-zinc-950/60">
+            <div className="flex min-w-0 flex-col items-center gap-3 rounded-2xl border border-zinc-200 bg-zinc-50/70 p-3 sm:flex-row sm:gap-5 sm:p-5 dark:border-zinc-800 dark:bg-zinc-950/60">
               <ScoreRing
                 score={analysis.structure.structureScore}
                 label="ATS Structure"
               />
 
-              <div className="flex-1 space-y-2 text-center sm:text-left">
-                <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                  <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
-                    ATS Formatting &amp; Resume Structure
+              <div className="min-w-0 flex-1 space-y-1.5 text-center sm:space-y-2 sm:text-left">
+                <div className="flex flex-wrap items-center justify-center gap-1.5 sm:justify-start sm:gap-2">
+                  <h2 className="text-xs font-semibold text-zinc-950 sm:text-sm dark:text-zinc-50">
+                    ATS Structure
                   </h2>
-                  <span className="rounded-full bg-zinc-200/80 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
-                    Standalone
+                  <span className="rounded-full bg-zinc-200/80 px-2 py-0.5 font-mono text-[10px] font-semibold text-zinc-700 tabular-nums sm:px-2.5 sm:text-[11px] dark:bg-zinc-800 dark:text-zinc-300">
+                    {analysis.structure.sectionsFoundCount}/4
+                    <span className="hidden sm:inline"> · Standalone</span>
                   </span>
                 </div>
-                <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+                <p className="text-[11px] leading-relaxed text-zinc-600 sm:hidden dark:text-zinc-400">
+                  <span className="font-mono tabular-nums">{analysis.structure.wordCount}</span> words ·{" "}
+                  <span className="font-mono tabular-nums">{analysis.structure.quantifiedMatches.length}</span> metrics
+                </p>
+                <p className="hidden text-xs leading-relaxed text-zinc-600 sm:block dark:text-zinc-400">
                   Evaluated directly from your resume across contact details,
-                  standard sections ({analysis.structure.sectionsFoundCount}/4),
-                  quantified impact ({analysis.structure.quantifiedMatches.length}{" "}
-                  metrics), length ({analysis.structure.wordCount} words), and
+                  standard sections (<span className="font-mono tabular-nums">{analysis.structure.sectionsFoundCount}/4</span>),
+                  quantified impact (<span className="font-mono tabular-nums">{analysis.structure.quantifiedMatches.length}</span>{" "}
+                  metrics), length (<span className="font-mono tabular-nums">{analysis.structure.wordCount}</span> words), and
                   selectable text quality.
                 </p>
               </div>
             </div>
           </div>
 
+          {/* Mobile quick role presets when awaiting JD */}
+          {analysis.jdStatus === "missing" ? (
+            <div className="flex flex-wrap gap-1.5 sm:hidden">
+              {ROLE_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => handleApplyPreset(preset.id)}
+                  className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          ) : null}
+
           {/* Transparent Matched & Missing Keywords */}
           {analysis.jdStatus === "scored" ? (
-            <div className="grid gap-4 lg:grid-cols-2">
-              <div className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <div className="min-w-0 space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="flex items-center gap-1.5 text-sm font-semibold text-zinc-950 dark:text-zinc-50">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                    Matched Keywords ({analysis.matched.length})
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    <span>
+                      Matched Keywords (<span className="font-mono tabular-nums">{analysis.matched.length}</span>)
+                    </span>
                   </h3>
                 </div>
                 {analysis.matched.length > 0 ? (
@@ -1753,11 +1771,11 @@ export default function AtsResumeMatcherTool() {
                     {analysis.matched.map((item) => (
                       <span
                         key={item.key}
-                        className="inline-flex items-center gap-1 rounded-full border border-emerald-200/90 bg-emerald-50/90 px-2.5 py-1 text-xs font-medium text-emerald-800 dark:border-emerald-900/70 dark:bg-emerald-950/60 dark:text-emerald-300"
+                        className="inline-flex max-w-full items-center gap-1 rounded-full border border-emerald-200/90 bg-emerald-50/90 px-2.5 py-1 text-xs font-medium break-words text-emerald-800 dark:border-emerald-900/70 dark:bg-emerald-950/60 dark:text-emerald-300"
                       >
-                        <span>{item.term}</span>
+                        <span className="break-words">{item.term}</span>
                         {item.count > 1 ? (
-                          <span className="font-mono text-[10px] opacity-75">
+                          <span className="shrink-0 font-mono text-[10px] opacity-75 tabular-nums">
                             ×{item.count}
                           </span>
                         ) : null}
@@ -1771,11 +1789,13 @@ export default function AtsResumeMatcherTool() {
                 )}
               </div>
 
-              <div className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
-                <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0 space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="flex items-center gap-1.5 text-sm font-semibold text-zinc-950 dark:text-zinc-50">
-                    <AlertTriangle className="h-4 w-4 text-amber-500 dark:text-amber-400" />
-                    Missing Keywords ({analysis.missing.length})
+                    <AlertTriangle className="h-4 w-4 shrink-0 text-amber-500 dark:text-amber-400" />
+                    <span>
+                      Missing Keywords (<span className="font-mono tabular-nums">{analysis.missing.length}</span>)
+                    </span>
                   </h3>
                   {analysis.missing.length > 0 ? (
                     <button
@@ -1804,15 +1824,15 @@ export default function AtsResumeMatcherTool() {
                       <span
                         key={item.key}
                         className={cn(
-                          "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium",
+                          "inline-flex max-w-full items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium break-words",
                           item.isTech && item.count >= 2
                             ? "border-red-200/90 bg-red-50/90 text-red-800 dark:border-red-900/70 dark:bg-red-950/60 dark:text-red-300"
                             : "border-amber-200/90 bg-amber-50/90 text-amber-900 dark:border-amber-900/70 dark:bg-amber-950/60 dark:text-amber-300"
                         )}
                       >
-                        <span>{item.term}</span>
+                        <span className="break-words">{item.term}</span>
                         {item.count > 1 ? (
-                          <span className="font-mono text-[10px] opacity-80">
+                          <span className="shrink-0 font-mono text-[10px] opacity-80 tabular-nums">
                             ×{item.count}
                           </span>
                         ) : null}
@@ -1841,7 +1861,7 @@ export default function AtsResumeMatcherTool() {
                   </span>
                   <span
                     className={cn(
-                      "rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                      "rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums",
                       analysis.structure.hasEmail &&
                         analysis.structure.hasPhone &&
                         analysis.structure.hasProfileLink
@@ -1888,7 +1908,7 @@ export default function AtsResumeMatcherTool() {
                   </span>
                   <span
                     className={cn(
-                      "rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold",
+                      "rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums",
                       analysis.structure.sectionsFoundCount >= 3
                         ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300"
                         : "bg-amber-50 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300"
@@ -1921,7 +1941,7 @@ export default function AtsResumeMatcherTool() {
                   </span>
                   <span
                     className={cn(
-                      "rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold",
+                      "rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums",
                       analysis.structure.quantifiedMatches.length >= 3
                         ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300"
                         : "bg-amber-50 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300"
@@ -1944,7 +1964,7 @@ export default function AtsResumeMatcherTool() {
                   </span>
                   <span
                     className={cn(
-                      "rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold",
+                      "rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums",
                       analysis.structure.wordCountStatus === "ideal"
                         ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300"
                         : "bg-amber-50 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300"
@@ -1996,7 +2016,7 @@ export default function AtsResumeMatcherTool() {
                   </span>
                   <span
                     className={cn(
-                      "rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold",
+                      "rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums",
                       analysis.structure.strongVerbsFound.length >= 4 &&
                         analysis.structure.weakPhrasesFound.length === 0
                         ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300"

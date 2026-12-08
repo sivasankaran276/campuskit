@@ -514,7 +514,7 @@ export default function BodeRlcResonanceTool() {
         <div
           role="tablist"
           aria-label="RLC and Bode visualizer tabs"
-          className="flex flex-wrap gap-1.5 rounded-xl border border-zinc-200 bg-zinc-100/80 p-1 dark:border-zinc-800 dark:bg-zinc-900"
+          className="no-scrollbar flex max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto whitespace-nowrap rounded-xl border border-zinc-200 bg-zinc-100/80 p-1 dark:border-zinc-800 dark:bg-zinc-900"
         >
           {(
             [
@@ -532,13 +532,13 @@ export default function BodeRlcResonanceTool() {
                 aria-selected={active}
                 onClick={() => setActiveTab(tab.id)}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all",
+                  "inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-all",
                   active
                     ? "bg-white text-zinc-950 shadow-2xs dark:bg-zinc-800 dark:text-zinc-50"
                     : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
                 )}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon className="h-3.5 w-3.5 shrink-0" />
                 {tab.label}
               </button>
             );
@@ -583,8 +583,8 @@ export default function BodeRlcResonanceTool() {
 
       {/* TAB 1: RLC RESONANCE ANALYZER */}
       {activeTab === "rlc" ? (
-        <div className="grid gap-6 lg:grid-cols-12">
-          <div className="space-y-4 rounded-2xl border border-zinc-200 bg-zinc-50/60 p-5 lg:col-span-6 dark:border-zinc-800 dark:bg-zinc-950/50">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="space-y-4 rounded-2xl border border-zinc-200 bg-zinc-50/60 p-4 sm:p-5 lg:col-span-4 dark:border-zinc-800 dark:bg-zinc-950/50">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="inline-flex rounded-lg border border-zinc-200 bg-white p-0.5 dark:border-zinc-800 dark:bg-zinc-900">
                 {(["series", "parallel"] as const).map((t) => (
@@ -593,7 +593,7 @@ export default function BodeRlcResonanceTool() {
                     type="button"
                     onClick={() => setTopology(t)}
                     className={cn(
-                      "rounded-md px-3 py-1.5 text-xs font-semibold capitalize transition-colors",
+                      "rounded-md px-3 py-1.5 text-xs font-semibold capitalize whitespace-nowrap transition-colors",
                       topology === t
                         ? "bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950"
                         : "text-zinc-600 dark:text-zinc-400"
@@ -606,7 +606,7 @@ export default function BodeRlcResonanceTool() {
 
               <span
                 className={cn(
-                  "rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
+                  "rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums",
                   rlcCalc.dampingLabel === "Underdamped"
                     ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300"
                     : rlcCalc.dampingLabel === "Critically Damped"
@@ -618,12 +618,12 @@ export default function BodeRlcResonanceTool() {
               </span>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1">
               <div>
                 <label htmlFor="rlc-r" className="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
                   Resistance (R)
                 </label>
-                <div className="mt-1 flex gap-1">
+                <div className="mt-1 flex gap-1.5">
                   <input
                     id="rlc-r"
                     type="number"
@@ -631,13 +631,13 @@ export default function BodeRlcResonanceTool() {
                     min="0.001"
                     value={rlcR}
                     onChange={(e) => setRlcR(Number(e.target.value))}
-                    className="w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-2 font-mono text-xs font-semibold dark:border-zinc-800 dark:bg-zinc-900"
+                    className="min-h-[42px] w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-base font-semibold tabular-nums sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-900"
                   />
                   <select
                     value={rlcRUnit}
                     onChange={(e) => setRlcRUnit(e.target.value as ResUnit)}
                     aria-label="R unit"
-                    className="rounded-lg border border-zinc-200 bg-white px-1.5 font-mono text-xs dark:border-zinc-800 dark:bg-zinc-900"
+                    className="min-h-[42px] shrink-0 rounded-lg border border-zinc-200 bg-white px-2.5 font-mono text-base sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-900"
                   >
                     <option value="ohm">Ω</option>
                     <option value="kohm">kΩ</option>
@@ -650,7 +650,7 @@ export default function BodeRlcResonanceTool() {
                 <label htmlFor="rlc-l" className="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
                   Inductance (L)
                 </label>
-                <div className="mt-1 flex gap-1">
+                <div className="mt-1 flex gap-1.5">
                   <input
                     id="rlc-l"
                     type="number"
@@ -658,13 +658,13 @@ export default function BodeRlcResonanceTool() {
                     min="0.001"
                     value={rlcL}
                     onChange={(e) => setRlcL(Number(e.target.value))}
-                    className="w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-2 font-mono text-xs font-semibold dark:border-zinc-800 dark:bg-zinc-900"
+                    className="min-h-[42px] w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-base font-semibold tabular-nums sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-900"
                   />
                   <select
                     value={rlcLUnit}
                     onChange={(e) => setRlcLUnit(e.target.value as IndUnit)}
                     aria-label="L unit"
-                    className="rounded-lg border border-zinc-200 bg-white px-1.5 font-mono text-xs dark:border-zinc-800 dark:bg-zinc-900"
+                    className="min-h-[42px] shrink-0 rounded-lg border border-zinc-200 bg-white px-2.5 font-mono text-base sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-900"
                   >
                     <option value="nH">nH</option>
                     <option value="uH">µH</option>
@@ -678,7 +678,7 @@ export default function BodeRlcResonanceTool() {
                 <label htmlFor="rlc-c" className="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
                   Capacitance (C)
                 </label>
-                <div className="mt-1 flex gap-1">
+                <div className="mt-1 flex gap-1.5">
                   <input
                     id="rlc-c"
                     type="number"
@@ -686,13 +686,13 @@ export default function BodeRlcResonanceTool() {
                     min="0.001"
                     value={rlcC}
                     onChange={(e) => setRlcC(Number(e.target.value))}
-                    className="w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-2 font-mono text-xs font-semibold dark:border-zinc-800 dark:bg-zinc-900"
+                    className="min-h-[42px] w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-base font-semibold tabular-nums sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-900"
                   />
                   <select
                     value={rlcCUnit}
                     onChange={(e) => setRlcCUnit(e.target.value as CapUnit)}
                     aria-label="C unit"
-                    className="rounded-lg border border-zinc-200 bg-white px-1.5 font-mono text-xs dark:border-zinc-800 dark:bg-zinc-900"
+                    className="min-h-[42px] shrink-0 rounded-lg border border-zinc-200 bg-white px-2.5 font-mono text-base sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-900"
                   >
                     <option value="pF">pF</option>
                     <option value="nF">nF</option>
@@ -704,14 +704,14 @@ export default function BodeRlcResonanceTool() {
             </div>
 
             <div className="space-y-1.5 border-t border-zinc-200/80 pt-3 dark:border-zinc-800">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
                 <label htmlFor="rlc-ftest" className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
-                  Test Frequency for Complex Impedance Z(f)
+                  Test Frequency Z(f)
                 </label>
                 <button
                   type="button"
                   onClick={handleSetTestToF0}
-                  className="rounded-md border border-zinc-200 bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+                  className="rounded-md border border-zinc-200 bg-white px-2 py-1 font-mono text-[10px] font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
                 >
                   Snap to f₀
                 </button>
@@ -724,13 +724,13 @@ export default function BodeRlcResonanceTool() {
                   min="0.001"
                   value={testFreq}
                   onChange={(e) => setTestFreq(Number(e.target.value))}
-                  className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-sm font-semibold dark:border-zinc-800 dark:bg-zinc-900"
+                  className="min-h-[42px] w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-base font-semibold tabular-nums sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-900"
                 />
                 <select
                   value={testFreqUnit}
                   onChange={(e) => setTestFreqUnit(e.target.value as FreqUnit)}
                   aria-label="Test frequency unit"
-                  className="rounded-lg border border-zinc-200 bg-white px-2.5 font-mono text-xs dark:border-zinc-800 dark:bg-zinc-900"
+                  className="min-h-[42px] shrink-0 rounded-lg border border-zinc-200 bg-white px-2.5 font-mono text-base sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-900"
                 >
                   <option value="Hz">Hz</option>
                   <option value="kHz">kHz</option>
@@ -738,60 +738,61 @@ export default function BodeRlcResonanceTool() {
                 </select>
               </div>
             </div>
+          </div>
 
-            <div className="grid grid-cols-2 gap-3 pt-1">
-              <div className="rounded-xl border border-zinc-900 bg-zinc-900 p-3.5 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950">
+          <div className="flex flex-col justify-between gap-4 rounded-2xl border border-zinc-200 bg-white p-4 sm:p-5 lg:col-span-8 dark:border-zinc-800 dark:bg-zinc-950/60">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <div className="rounded-xl border border-zinc-900 bg-zinc-900 p-3 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950">
                 <div className="text-[11px] opacity-75">Resonant Freq (f₀)</div>
-                <div className="mt-1 font-mono text-lg font-bold">
+                <div className="mt-1 font-mono text-base font-bold tabular-nums sm:text-lg">
                   {formatFreq(rlcCalc.f0)}
                 </div>
-                <div className="font-mono text-[10px] opacity-70">
+                <div className="truncate font-mono text-[10px] opacity-70 tabular-nums">
                   ω₀ = {formatOmega(rlcCalc.omega0)}
                 </div>
               </div>
 
-              <div className="rounded-xl border border-zinc-200 bg-white p-3.5 dark:border-zinc-800 dark:bg-zinc-900">
-                <div className="text-[11px] text-zinc-500">Quality Factor (Q) &amp; BW</div>
-                <div className="mt-1 font-mono text-lg font-bold text-emerald-700 dark:text-emerald-400">
+              <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-900">
+                <div className="text-[11px] text-zinc-500">Quality (Q) &amp; BW</div>
+                <div className="mt-1 font-mono text-base font-bold text-emerald-700 tabular-nums sm:text-lg dark:text-emerald-400">
                   Q = {rlcCalc.Q.toFixed(3)}
                 </div>
-                <div className="font-mono text-[10px] text-zinc-500">
+                <div className="truncate font-mono text-[10px] text-zinc-500 tabular-nums">
                   BW = {formatFreq(rlcCalc.bw)}
                 </div>
               </div>
 
-              <div className="rounded-xl border border-zinc-200 bg-white p-3.5 dark:border-zinc-800 dark:bg-zinc-900">
-                <div className="text-[11px] text-zinc-500">−3 dB Cutoffs (f₁ / f₂)</div>
-                <div className="mt-1 font-mono text-xs font-semibold">
+              <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-900">
+                <div className="text-[11px] text-zinc-500">−3 dB (f₁ / f₂)</div>
+                <div className="mt-1 font-mono text-xs font-semibold tabular-nums">
                   {formatFreq(rlcCalc.f1)}
                 </div>
-                <div className="font-mono text-xs font-semibold text-zinc-500">
+                <div className="font-mono text-xs font-semibold text-zinc-500 tabular-nums">
                   {formatFreq(rlcCalc.f2)}
                 </div>
               </div>
 
-              <div className="rounded-xl border border-zinc-200 bg-white p-3.5 dark:border-zinc-800 dark:bg-zinc-900">
-                <div className="text-[11px] text-zinc-500">
-                  Impedance at {formatFreq(rlcCalc.fTestHz)}
+              <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-900">
+                <div className="truncate text-[11px] text-zinc-500">
+                  Z at {formatFreq(rlcCalc.fTestHz)}
                 </div>
-                <div className="mt-1 font-mono text-sm font-bold">
+                <div className="mt-1 font-mono text-sm font-bold tabular-nums">
                   |Z| = {formatOhms(rlcCalc.zMag)}
                 </div>
-                <div className="font-mono text-[11px] text-blue-600 dark:text-blue-400">
+                <div className="font-mono text-[11px] text-blue-600 tabular-nums dark:text-blue-400">
                   ∠Z = {rlcCalc.zPhaseDeg >= 0 ? "+" : ""}
                   {rlcCalc.zPhaseDeg.toFixed(2)}°
                 </div>
               </div>
             </div>
-          </div>
 
-          <div className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-5 lg:col-span-6 dark:border-zinc-800 dark:bg-zinc-950/60">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-zinc-700 dark:text-zinc-300">
-                Normalized Resonance Curve ({topology === "series" ? "|I| / I_max" : "|Z| / R"})
-              </span>
-              <span className="font-mono text-[11px] text-zinc-500">0.2·f₀ → 5·f₀</span>
-            </div>
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-semibold text-zinc-700 dark:text-zinc-300">
+                  Normalized Resonance Curve ({topology === "series" ? "|I| / I_max" : "|Z| / R"})
+                </span>
+                <span className="font-mono text-[11px] text-zinc-500 tabular-nums">0.2·f₀ → 5·f₀</span>
+              </div>
 
             {(() => {
               const w = 440;
@@ -893,17 +894,18 @@ export default function BodeRlcResonanceTool() {
                 : "Q = R√(C/L)"}{" "}
               &nbsp;·&nbsp; BW = f₀ / Q
             </div>
+            </div>
           </div>
         </div>
       ) : (
         /* TAB 2: INTERACTIVE SVG BODE PLOTTER */
-        <div className="space-y-5">
-          <div className="grid gap-4 rounded-2xl border border-zinc-200 bg-zinc-50/60 p-4 md:grid-cols-12 dark:border-zinc-800 dark:bg-zinc-950/50">
-            <div className="space-y-1.5 md:col-span-5">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="space-y-4 rounded-2xl border border-zinc-200 bg-zinc-50/60 p-4 sm:p-5 lg:col-span-4 dark:border-zinc-800 dark:bg-zinc-950/50">
+            <div className="space-y-1.5">
               <span className="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
                 Transfer Function Model
               </span>
-              <div className="grid grid-cols-3 gap-1.5">
+              <div className="grid grid-cols-3 gap-1.5 lg:grid-cols-1">
                 {(
                   [
                     { id: "lp1", label: "1st-Order LP" },
@@ -916,7 +918,7 @@ export default function BodeRlcResonanceTool() {
                     type="button"
                     onClick={() => setBodeModel(m.id)}
                     className={cn(
-                      "rounded-lg border px-2 py-2 text-xs font-semibold transition-colors",
+                      "min-h-[38px] rounded-lg border px-2.5 py-2 text-xs font-semibold transition-colors",
                       bodeModel === m.id
                         ? "border-zinc-950 bg-zinc-950 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950"
                         : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
@@ -928,7 +930,7 @@ export default function BodeRlcResonanceTool() {
               </div>
             </div>
 
-            <div className="space-y-1.5 md:col-span-4">
+            <div className="space-y-1.5">
               <label htmlFor="bode-fc" className="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
                 {bodeModel === "lp2" ? "Natural Frequency (f_n)" : "Corner Frequency (f_c)"}
               </label>
@@ -940,13 +942,13 @@ export default function BodeRlcResonanceTool() {
                   min="0.01"
                   value={cornerVal}
                   onChange={(e) => setCornerVal(Number(e.target.value))}
-                  className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-xs font-semibold dark:border-zinc-800 dark:bg-zinc-900"
+                  className="min-h-[42px] w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-base font-semibold tabular-nums sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-900"
                 />
                 <select
                   value={cornerUnit}
                   onChange={(e) => setCornerUnit(e.target.value as FreqUnit)}
                   aria-label="Corner frequency unit"
-                  className="rounded-lg border border-zinc-200 bg-white px-2 font-mono text-xs dark:border-zinc-800 dark:bg-zinc-900"
+                  className="min-h-[42px] shrink-0 rounded-lg border border-zinc-200 bg-white px-2.5 font-mono text-base sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-900"
                 >
                   <option value="Hz">Hz</option>
                   <option value="kHz">kHz</option>
@@ -955,7 +957,7 @@ export default function BodeRlcResonanceTool() {
               </div>
             </div>
 
-            <div className="space-y-1.5 md:col-span-3">
+            <div className="space-y-1.5">
               <div className="flex justify-between text-xs">
                 <label
                   htmlFor="bode-zeta"
@@ -968,7 +970,7 @@ export default function BodeRlcResonanceTool() {
                 >
                   Damping (ζ)
                 </label>
-                <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
+                <span className="font-mono font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
                   {bodeModel === "lp2" ? bodeZeta.toFixed(2) : "N/A"}
                 </span>
               </div>
@@ -983,59 +985,78 @@ export default function BodeRlcResonanceTool() {
                 onChange={(e) => setBodeZeta(Number(e.target.value))}
                 className="w-full accent-zinc-950 disabled:opacity-40 dark:accent-zinc-100"
               />
-              <div className="flex justify-between text-[10px] text-zinc-400">
+              <div className="flex justify-between font-mono text-[10px] text-zinc-400 tabular-nums">
                 <span>Peaky (0.1)</span>
                 <span>0.707</span>
                 <span>Over (2.0)</span>
               </div>
             </div>
-          </div>
 
-          {/* Cursor Readout Bar */}
-          <div className="grid gap-3 rounded-xl border border-zinc-200 bg-white p-3.5 sm:grid-cols-4 dark:border-zinc-800 dark:bg-zinc-900/50">
-            <div>
-              <span className="text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">
-                Cursor Frequency
-              </span>
-              <p className="mt-0.5 font-mono text-sm font-bold text-zinc-950 dark:text-zinc-50">
-                {formatFreq(bodeData.cursorFreq)}
-              </p>
-            </div>
-            <div>
-              <span className="text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">
-                Magnitude (dB)
-              </span>
-              <p className="mt-0.5 font-mono text-sm font-bold text-emerald-700 dark:text-emerald-400">
-                {bodeData.cursorEval.magDb.toFixed(2)} dB
-              </p>
-            </div>
-            <div>
-              <span className="text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">
-                Linear Gain |H|
-              </span>
-              <p className="mt-0.5 font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">
-                {bodeData.cursorEval.magLinear.toFixed(4)}
-              </p>
-            </div>
-            <div>
-              <span className="text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">
-                Phase Angle
-              </span>
-              <p className="mt-0.5 font-mono text-sm font-bold text-blue-600 dark:text-blue-400">
-                {bodeData.cursorEval.phaseDeg >= 0 ? "+" : ""}
-                {bodeData.cursorEval.phaseDeg.toFixed(1)}°
-              </p>
+            <div className="space-y-1.5 border-t border-zinc-200/80 pt-3 dark:border-zinc-800">
+              <div className="flex justify-between font-mono text-[11px] text-zinc-500 tabular-nums">
+                <span>0.01×f_c</span>
+                <span>Cursor</span>
+                <span>100×f_c</span>
+              </div>
+              <input
+                type="range"
+                min={-2}
+                max={2}
+                step={0.01}
+                value={cursorDecade}
+                onChange={(e) => setCursorDecade(Number(e.target.value))}
+                aria-label="Bode frequency cursor slider"
+                className="w-full accent-zinc-950 dark:accent-zinc-100"
+              />
             </div>
           </div>
 
-          {/* Dual SVG Bode Plots */}
-          <div className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950/60">
-            <div className="flex items-center justify-between text-xs text-zinc-500">
-              <span className="font-semibold text-zinc-700 dark:text-zinc-300">
-                Magnitude Plot (dB vs. Log Frequency)
-              </span>
-              <span className="text-[11px]">Hover plot or drag slider below to inspect</span>
+          <div className="space-y-4 lg:col-span-8">
+            {/* Cursor Readout Bar */}
+            <div className="grid grid-cols-2 gap-3 rounded-xl border border-zinc-200 bg-white p-3.5 sm:grid-cols-4 dark:border-zinc-800 dark:bg-zinc-900/50">
+              <div>
+                <span className="text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">
+                  Cursor Frequency
+                </span>
+                <p className="mt-0.5 font-mono text-sm font-bold text-zinc-950 tabular-nums dark:text-zinc-50">
+                  {formatFreq(bodeData.cursorFreq)}
+                </p>
+              </div>
+              <div>
+                <span className="text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">
+                  Magnitude (dB)
+                </span>
+                <p className="mt-0.5 font-mono text-sm font-bold text-emerald-700 tabular-nums dark:text-emerald-400">
+                  {bodeData.cursorEval.magDb.toFixed(2)} dB
+                </p>
+              </div>
+              <div>
+                <span className="text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">
+                  Linear Gain |H|
+                </span>
+                <p className="mt-0.5 font-mono text-sm font-bold text-zinc-900 tabular-nums dark:text-zinc-100">
+                  {bodeData.cursorEval.magLinear.toFixed(4)}
+                </p>
+              </div>
+              <div>
+                <span className="text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">
+                  Phase Angle
+                </span>
+                <p className="mt-0.5 font-mono text-sm font-bold text-blue-600 tabular-nums dark:text-blue-400">
+                  {bodeData.cursorEval.phaseDeg >= 0 ? "+" : ""}
+                  {bodeData.cursorEval.phaseDeg.toFixed(1)}°
+                </p>
+              </div>
             </div>
+
+            {/* Dual SVG Bode Plots */}
+            <div className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950/60">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500">
+                <span className="font-semibold text-zinc-700 dark:text-zinc-300">
+                  Magnitude Plot (dB vs. Log Frequency)
+                </span>
+                <span className="text-[11px]">Hover plot or drag cursor slider</span>
+              </div>
 
             <svg
               viewBox={`0 0 ${plotW} ${magH}`}
@@ -1211,23 +1232,6 @@ export default function BodeRlcResonanceTool() {
               <line x1={cursorX} y1={padT} x2={cursorX} y2={phaseH - padB} stroke="#10b981" strokeWidth={1.2} />
               <circle cx={cursorX} cy={phaseToY(bodeData.cursorEval.phaseDeg)} r={4.5} fill="#10b981" />
             </svg>
-
-            <div className="space-y-1 pt-1">
-              <div className="flex justify-between font-mono text-[11px] text-zinc-500">
-                <span>0.01 × f_c</span>
-                <span>Frequency Cursor Slider</span>
-                <span>100 × f_c</span>
-              </div>
-              <input
-                type="range"
-                min={-2}
-                max={2}
-                step={0.01}
-                value={cursorDecade}
-                onChange={(e) => setCursorDecade(Number(e.target.value))}
-                aria-label="Bode frequency cursor slider"
-                className="w-full accent-zinc-950 dark:accent-zinc-100"
-              />
             </div>
           </div>
         </div>

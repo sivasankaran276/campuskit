@@ -595,7 +595,7 @@ export default function LabGraphPlotterTool() {
           <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
             Linear Fit Equation
           </div>
-          <div className="mt-1 truncate font-mono text-xs font-semibold text-zinc-950 sm:text-sm dark:text-zinc-50">
+          <div className="mt-1 truncate font-mono text-xs font-semibold text-zinc-950 tabular-nums sm:text-sm dark:text-zinc-50">
             {regression ? regression.equation : "Need 2+ points"}
           </div>
         </div>
@@ -603,7 +603,7 @@ export default function LabGraphPlotterTool() {
           <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
             Slope (m)
           </div>
-          <div className="mt-1 font-mono text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+          <div className="mt-1 font-mono text-sm font-semibold text-zinc-950 tabular-nums dark:text-zinc-50">
             {regression ? formatNumber(regression.slope) : "—"}
           </div>
         </div>
@@ -611,7 +611,7 @@ export default function LabGraphPlotterTool() {
           <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
             Y-Intercept (c)
           </div>
-          <div className="mt-1 font-mono text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+          <div className="mt-1 font-mono text-sm font-semibold text-zinc-950 tabular-nums dark:text-zinc-50">
             {regression ? formatNumber(regression.intercept) : "—"}
           </div>
         </div>
@@ -619,17 +619,17 @@ export default function LabGraphPlotterTool() {
           <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
             R² Goodness of Fit
           </div>
-          <div className="mt-1 font-mono text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+          <div className="mt-1 font-mono text-sm font-semibold text-emerald-600 tabular-nums dark:text-emerald-400">
             {regression ? regression.rSquared.toFixed(4) : "—"}
           </div>
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="space-y-4 lg:col-span-5">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="space-y-4 lg:col-span-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-semibold tracking-wider text-zinc-400 uppercase dark:text-zinc-500">
-              Readings ({numericPoints.length} valid)
+              Readings (<span className="font-mono tabular-nums">{numericPoints.length}</span> valid)
             </span>
             <div className="flex flex-wrap items-center gap-1.5">
               <button
@@ -685,7 +685,7 @@ export default function LabGraphPlotterTool() {
                 value={pasteBuffer}
                 onChange={(event) => setPasteBuffer(event.target.value)}
                 placeholder={"0, 0\n1, 2.1\n2, 4.3\n3, 6.2"}
-                className="w-full rounded-lg border border-zinc-200 bg-white p-2 font-mono text-xs text-zinc-900 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
+                className="w-full rounded-lg border border-zinc-200 bg-white p-2.5 font-mono text-base text-zinc-900 focus:outline-none sm:text-sm dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
               />
               <div className="flex justify-end gap-2">
                 <button
@@ -731,7 +731,7 @@ export default function LabGraphPlotterTool() {
                   key={row.id}
                   className="grid grid-cols-12 items-center gap-2 px-3 py-1.5"
                 >
-                  <span className="col-span-2 font-mono text-[11px] text-zinc-400">
+                  <span className="col-span-2 font-mono text-[11px] text-zinc-400 tabular-nums">
                     {index + 1}
                   </span>
                   <input
@@ -742,7 +742,7 @@ export default function LabGraphPlotterTool() {
                     onChange={(event) =>
                       handleRowChange(row.id, "x", event.target.value)
                     }
-                    className="col-span-4 rounded-md border border-zinc-200 bg-zinc-50/50 px-2 py-1 font-mono text-xs text-zinc-900 focus:border-zinc-400 focus:bg-white focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
+                    className="col-span-4 min-h-[42px] rounded-md border border-zinc-200 bg-zinc-50/50 px-2 py-1 font-mono text-base text-zinc-900 tabular-nums focus:border-zinc-400 focus:bg-white focus:outline-none sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
                   />
                   <input
                     type="text"
@@ -752,7 +752,7 @@ export default function LabGraphPlotterTool() {
                     onChange={(event) =>
                       handleRowChange(row.id, "y", event.target.value)
                     }
-                    className="col-span-4 rounded-md border border-zinc-200 bg-zinc-50/50 px-2 py-1 font-mono text-xs text-zinc-900 focus:border-zinc-400 focus:bg-white focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
+                    className="col-span-4 min-h-[42px] rounded-md border border-zinc-200 bg-zinc-50/50 px-2 py-1 font-mono text-base text-zinc-900 tabular-nums focus:border-zinc-400 focus:bg-white focus:outline-none sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
                   />
                   <div className="col-span-2 flex justify-end">
                     <button
@@ -765,7 +765,7 @@ export default function LabGraphPlotterTool() {
                         )
                       }
                       aria-label={`Remove row ${index + 1}`}
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/50 dark:hover:text-red-400"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-red-50 hover:text-red-600 sm:h-8 sm:w-8 dark:hover:bg-red-950/50 dark:hover:text-red-400"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -806,7 +806,7 @@ export default function LabGraphPlotterTool() {
                 type="text"
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
-                className="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-950 focus:border-zinc-400 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+                className="mt-1 min-h-[42px] w-full rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-base text-zinc-950 focus:border-zinc-400 focus:outline-none sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
               />
             </div>
 
@@ -823,7 +823,7 @@ export default function LabGraphPlotterTool() {
                   type="text"
                   value={xLabel}
                   onChange={(event) => setXLabel(event.target.value)}
-                  className="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-950 focus:border-zinc-400 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+                  className="mt-1 min-h-[42px] w-full rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-base text-zinc-950 focus:border-zinc-400 focus:outline-none sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
                 />
               </div>
               <div>
@@ -839,7 +839,7 @@ export default function LabGraphPlotterTool() {
                   value={xUnit}
                   onChange={(event) => setXUnit(event.target.value)}
                   placeholder="V"
-                  className="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 font-mono text-xs text-zinc-950 focus:border-zinc-400 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+                  className="mt-1 min-h-[42px] w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 font-mono text-base text-zinc-950 focus:border-zinc-400 focus:outline-none sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
                 />
               </div>
             </div>
@@ -857,7 +857,7 @@ export default function LabGraphPlotterTool() {
                   type="text"
                   value={yLabel}
                   onChange={(event) => setYLabel(event.target.value)}
-                  className="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-950 focus:border-zinc-400 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+                  className="mt-1 min-h-[42px] w-full rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-base text-zinc-950 focus:border-zinc-400 focus:outline-none sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
                 />
               </div>
               <div>
@@ -873,7 +873,7 @@ export default function LabGraphPlotterTool() {
                   value={yUnit}
                   onChange={(event) => setYUnit(event.target.value)}
                   placeholder="mA"
-                  className="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 font-mono text-xs text-zinc-950 focus:border-zinc-400 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+                  className="mt-1 min-h-[42px] w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 font-mono text-base text-zinc-950 focus:border-zinc-400 focus:outline-none sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
                 />
               </div>
             </div>
@@ -886,8 +886,8 @@ export default function LabGraphPlotterTool() {
                 {(
                   [
                     { id: "scatter-fit", label: "Scatter + Fit" },
-                    { id: "smooth-curve", label: "Smooth Curve" },
-                    { id: "line-markers", label: "Line + Markers" },
+                    { id: "smooth-curve", label: "Smooth" },
+                    { id: "line-markers", label: "Line + Pts" },
                   ] as const
                 ).map((mode) => (
                   <button
@@ -895,7 +895,7 @@ export default function LabGraphPlotterTool() {
                     type="button"
                     onClick={() => setPlotMode(mode.id)}
                     className={cn(
-                      "rounded-lg border px-2 py-1.5 text-[11px] font-medium transition-colors",
+                      "min-h-[38px] rounded-lg border px-2 py-1.5 text-[11px] font-medium whitespace-nowrap transition-colors",
                       plotMode === mode.id
                         ? "border-zinc-950 bg-zinc-950 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950"
                         : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300"
@@ -913,7 +913,7 @@ export default function LabGraphPlotterTool() {
                   type="checkbox"
                   checked={showGrid}
                   onChange={(event) => setShowGrid(event.target.checked)}
-                  className="h-3.5 w-3.5 accent-zinc-900 dark:accent-zinc-100"
+                  className="h-4 w-4 accent-zinc-900 dark:accent-zinc-100"
                 />
                 Gridlines
               </label>
@@ -922,7 +922,7 @@ export default function LabGraphPlotterTool() {
                   type="checkbox"
                   checked={showTrendline}
                   onChange={(event) => setShowTrendline(event.target.checked)}
-                  className="h-3.5 w-3.5 accent-zinc-900 dark:accent-zinc-100"
+                  className="h-4 w-4 accent-zinc-900 dark:accent-zinc-100"
                 />
                 Linear Trendline
               </label>
@@ -931,7 +931,7 @@ export default function LabGraphPlotterTool() {
                   type="checkbox"
                   checked={showEquationBox}
                   onChange={(event) => setShowEquationBox(event.target.checked)}
-                  className="h-3.5 w-3.5 accent-zinc-900 dark:accent-zinc-100"
+                  className="h-4 w-4 accent-zinc-900 dark:accent-zinc-100"
                 />
                 Equation Box
               </label>
@@ -939,7 +939,7 @@ export default function LabGraphPlotterTool() {
           </div>
         </div>
 
-        <div className="space-y-4 lg:col-span-7">
+        <div className="space-y-4 lg:col-span-8">
           <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white p-3 shadow-xs dark:border-zinc-700">
             <svg
               ref={svgRef}

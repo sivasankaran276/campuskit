@@ -415,7 +415,7 @@ export default function ElectronicsLabSuiteTool() {
         <div
           role="tablist"
           aria-label="Electronics Lab Suite tabs"
-          className="flex flex-wrap gap-1.5 rounded-xl border border-zinc-200 bg-zinc-100/80 p-1 dark:border-zinc-800 dark:bg-zinc-900"
+          className="no-scrollbar flex max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto whitespace-nowrap rounded-xl border border-zinc-200 bg-zinc-100/80 p-1 dark:border-zinc-800 dark:bg-zinc-900"
         >
           {(
             [
@@ -435,13 +435,13 @@ export default function ElectronicsLabSuiteTool() {
                 aria-selected={active}
                 onClick={() => setActiveTab(tab.id)}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all",
+                  "inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-all",
                   active
                     ? "bg-white text-zinc-950 shadow-2xs dark:bg-zinc-800 dark:text-zinc-50"
                     : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
                 )}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon className="h-3.5 w-3.5 shrink-0" />
                 {tab.label}
               </button>
             );
@@ -504,13 +504,13 @@ export default function ElectronicsLabSuiteTool() {
                     step="any"
                     value={ohmSolved.display.V}
                     onChange={(e) => handleOhmChange("V", e.target.value)}
-                    className="w-full rounded-lg border border-zinc-200 bg-zinc-50/70 px-3 py-2 font-mono text-sm font-semibold text-zinc-950 focus:border-zinc-400 focus:bg-white focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+                    className="min-h-[42px] w-full rounded-lg border border-zinc-200 bg-zinc-50/70 px-3 py-2 font-mono text-base font-semibold text-zinc-950 tabular-nums focus:border-zinc-400 focus:bg-white focus:outline-none sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
                   />
                   <select
                     value={vUnit}
                     onChange={(e) => setVUnit(e.target.value as VoltUnit)}
                     aria-label="Voltage unit"
-                    className="rounded-lg border border-zinc-200 bg-white px-2 font-mono text-xs dark:border-zinc-800 dark:bg-zinc-950"
+                    className="min-h-[42px] shrink-0 rounded-lg border border-zinc-200 bg-white px-2.5 font-mono text-base sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-950"
                   >
                     <option value="mV">mV</option>
                     <option value="V">V</option>
@@ -549,13 +549,13 @@ export default function ElectronicsLabSuiteTool() {
                     step="any"
                     value={ohmSolved.display.I}
                     onChange={(e) => handleOhmChange("I", e.target.value)}
-                    className="w-full rounded-lg border border-zinc-200 bg-zinc-50/70 px-3 py-2 font-mono text-sm font-semibold text-zinc-950 focus:border-zinc-400 focus:bg-white focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+                    className="min-h-[42px] w-full rounded-lg border border-zinc-200 bg-zinc-50/70 px-3 py-2 font-mono text-base font-semibold text-zinc-950 tabular-nums focus:border-zinc-400 focus:bg-white focus:outline-none sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
                   />
                   <select
                     value={iUnit}
                     onChange={(e) => setIUnit(e.target.value as CurrUnit)}
                     aria-label="Current unit"
-                    className="rounded-lg border border-zinc-200 bg-white px-2 font-mono text-xs dark:border-zinc-800 dark:bg-zinc-950"
+                    className="min-h-[42px] shrink-0 rounded-lg border border-zinc-200 bg-white px-2.5 font-mono text-base sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-950"
                   >
                     <option value="uA">µA</option>
                     <option value="mA">mA</option>
@@ -595,13 +595,13 @@ export default function ElectronicsLabSuiteTool() {
                     step="any"
                     value={ohmSolved.display.R}
                     onChange={(e) => handleOhmChange("R", e.target.value)}
-                    className="w-full rounded-lg border border-zinc-200 bg-zinc-50/70 px-3 py-2 font-mono text-sm font-semibold text-zinc-950 focus:border-zinc-400 focus:bg-white focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+                    className="min-h-[42px] w-full rounded-lg border border-zinc-200 bg-zinc-50/70 px-3 py-2 font-mono text-base font-semibold text-zinc-950 tabular-nums focus:border-zinc-400 focus:bg-white focus:outline-none sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
                   />
                   <select
                     value={rUnit}
                     onChange={(e) => setRUnit(e.target.value as ResUnit)}
                     aria-label="Resistance unit"
-                    className="rounded-lg border border-zinc-200 bg-white px-2 font-mono text-xs dark:border-zinc-800 dark:bg-zinc-950"
+                    className="min-h-[42px] shrink-0 rounded-lg border border-zinc-200 bg-white px-2.5 font-mono text-base sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-950"
                   >
                     <option value="ohm">Ω</option>
                     <option value="kohm">kΩ</option>
@@ -641,13 +641,13 @@ export default function ElectronicsLabSuiteTool() {
                     step="any"
                     value={ohmSolved.display.P}
                     onChange={(e) => handleOhmChange("P", e.target.value)}
-                    className="w-full rounded-lg border border-zinc-200 bg-zinc-50/70 px-3 py-2 font-mono text-sm font-semibold text-zinc-950 focus:border-zinc-400 focus:bg-white focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+                    className="min-h-[42px] w-full rounded-lg border border-zinc-200 bg-zinc-50/70 px-3 py-2 font-mono text-base font-semibold text-zinc-950 tabular-nums focus:border-zinc-400 focus:bg-white focus:outline-none sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
                   />
                   <select
                     value={pUnit}
                     onChange={(e) => setPUnit(e.target.value as PowUnit)}
                     aria-label="Power unit"
-                    className="rounded-lg border border-zinc-200 bg-white px-2 font-mono text-xs dark:border-zinc-800 dark:bg-zinc-950"
+                    className="min-h-[42px] shrink-0 rounded-lg border border-zinc-200 bg-white px-2.5 font-mono text-base sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-950"
                   >
                     <option value="mW">mW</option>
                     <option value="W">W</option>
@@ -741,7 +741,7 @@ export default function ElectronicsLabSuiteTool() {
                     min="0"
                     value={ledVs}
                     onChange={(e) => setLedVs(Number(e.target.value))}
-                    className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-sm font-semibold dark:border-zinc-800 dark:bg-zinc-900"
+                    className="min-h-[42px] w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-base font-semibold tabular-nums sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-900"
                   />
                   <span className="font-mono text-xs text-zinc-500">V</span>
                 </div>
@@ -759,7 +759,7 @@ export default function ElectronicsLabSuiteTool() {
                     min="1"
                     value={ledIfMa}
                     onChange={(e) => setLedIfMa(Number(e.target.value))}
-                    className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-sm font-semibold dark:border-zinc-800 dark:bg-zinc-900"
+                    className="min-h-[42px] w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-base font-semibold tabular-nums sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-900"
                   />
                   <span className="font-mono text-xs text-zinc-500">mA</span>
                 </div>
@@ -813,7 +813,7 @@ export default function ElectronicsLabSuiteTool() {
                       setLedVf(Number(e.target.value));
                       setLedPreset("custom");
                     }}
-                    className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-sm font-semibold dark:border-zinc-800 dark:bg-zinc-900"
+                    className="min-h-[42px] w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-base font-semibold tabular-nums sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-900"
                   />
                   <span className="font-mono text-xs text-zinc-500">V</span>
                 </div>
@@ -830,7 +830,7 @@ export default function ElectronicsLabSuiteTool() {
                   max={20}
                   value={ledCount}
                   onChange={(e) => setLedCount(Math.max(1, Math.floor(Number(e.target.value) || 1)))}
-                  className="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-sm font-semibold dark:border-zinc-800 dark:bg-zinc-900"
+                  className="mt-1 min-h-[42px] w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-base font-semibold tabular-nums sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-900"
                 />
               </div>
             </div>
@@ -843,34 +843,34 @@ export default function ElectronicsLabSuiteTool() {
               <div className="grid grid-cols-2 gap-3 pt-1">
                 <div className="rounded-xl border border-zinc-900 bg-zinc-900 p-3.5 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950">
                   <div className="text-[11px] opacity-75">Exact Resistor (R)</div>
-                  <div className="mt-1 font-mono text-xl font-bold">
+                  <div className="mt-1 font-mono text-xl font-bold tabular-nums">
                     {formatOhms(ledCalc.exactOhms)}
                   </div>
                 </div>
                 <div className="rounded-xl border border-zinc-200 bg-white p-3.5 dark:border-zinc-800 dark:bg-zinc-900">
                   <div className="text-[11px] text-zinc-500">Power Rating</div>
-                  <div className="mt-1 font-mono text-sm font-bold text-zinc-950 dark:text-zinc-50">
+                  <div className="mt-1 font-mono text-sm font-bold text-zinc-950 tabular-nums dark:text-zinc-50">
                     {recommendedWattRating(ledCalc.powerW)}
                   </div>
-                  <div className="font-mono text-[10px] text-zinc-500">
+                  <div className="font-mono text-[10px] text-zinc-500 tabular-nums">
                     Actual: {(ledCalc.powerW * 1000).toFixed(1)} mW
                   </div>
                 </div>
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
                   <div className="text-[11px] text-emerald-700 dark:text-emerald-400">Nearest Standard E12</div>
-                  <div className="mt-1 font-mono text-base font-bold text-emerald-900 dark:text-emerald-200">
+                  <div className="mt-1 font-mono text-base font-bold text-emerald-900 tabular-nums dark:text-emerald-200">
                     {formatOhms(ledCalc.e12)}
                   </div>
-                  <div className="font-mono text-[10px] text-emerald-700/80 dark:text-emerald-400/80">
+                  <div className="font-mono text-[10px] text-emerald-700/80 tabular-nums dark:text-emerald-400/80">
                     I_actual ≈ {ledCalc.e12CurrentMa.toFixed(1)} mA
                   </div>
                 </div>
                 <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-3.5 dark:border-blue-900/60 dark:bg-blue-950/30">
                   <div className="text-[11px] text-blue-700 dark:text-blue-400">Nearest Standard E24</div>
-                  <div className="mt-1 font-mono text-base font-bold text-blue-900 dark:text-blue-200">
+                  <div className="mt-1 font-mono text-base font-bold text-blue-900 tabular-nums dark:text-blue-200">
                     {formatOhms(ledCalc.e24)}
                   </div>
-                  <div className="font-mono text-[10px] text-blue-700/80 dark:text-blue-400/80">
+                  <div className="font-mono text-[10px] text-blue-700/80 tabular-nums dark:text-blue-400/80">
                     I_actual ≈ {ledCalc.e24CurrentMa.toFixed(1)} mA
                   </div>
                 </div>
@@ -929,14 +929,14 @@ export default function ElectronicsLabSuiteTool() {
       {activeTab === "timer555" ? (
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="space-y-4 rounded-2xl border border-zinc-200 bg-zinc-50/60 p-5 lg:col-span-6 dark:border-zinc-800 dark:bg-zinc-950/50">
-            <div className="inline-flex rounded-lg border border-zinc-200 bg-white p-0.5 dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="no-scrollbar inline-flex max-w-full flex-nowrap overflow-x-auto whitespace-nowrap rounded-lg border border-zinc-200 bg-white p-0.5 dark:border-zinc-800 dark:bg-zinc-900">
               {(["astable", "monostable"] as const).map((m) => (
                 <button
                   key={m}
                   type="button"
                   onClick={() => setT555Mode(m)}
                   className={cn(
-                    "rounded-md px-3 py-1.5 text-xs font-semibold capitalize transition-colors",
+                    "shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold capitalize whitespace-nowrap transition-colors",
                     t555Mode === m
                       ? "bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950"
                       : "text-zinc-600 dark:text-zinc-400"
@@ -960,13 +960,13 @@ export default function ElectronicsLabSuiteTool() {
                     min="0"
                     value={t555R1}
                     onChange={(e) => setT555R1(Number(e.target.value))}
-                    className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-sm font-semibold dark:border-zinc-800 dark:bg-zinc-900"
+                    className="min-h-[42px] w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-base font-semibold tabular-nums sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-900"
                   />
                   <select
                     value={t555R1Unit}
                     onChange={(e) => setT555R1Unit(e.target.value as ResUnit)}
                     aria-label="R1 unit"
-                    className="rounded-lg border border-zinc-200 bg-white px-2 font-mono text-xs dark:border-zinc-800 dark:bg-zinc-900"
+                    className="min-h-[42px] shrink-0 rounded-lg border border-zinc-200 bg-white px-2.5 font-mono text-base sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-900"
                   >
                     <option value="ohm">Ω</option>
                     <option value="kohm">kΩ</option>
@@ -988,13 +988,13 @@ export default function ElectronicsLabSuiteTool() {
                       min="0"
                       value={t555R2}
                       onChange={(e) => setT555R2(Number(e.target.value))}
-                      className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-sm font-semibold dark:border-zinc-800 dark:bg-zinc-900"
+                      className="min-h-[42px] w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-base font-semibold tabular-nums sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-900"
                     />
                     <select
                       value={t555R2Unit}
                       onChange={(e) => setT555R2Unit(e.target.value as ResUnit)}
                       aria-label="R2 unit"
-                      className="rounded-lg border border-zinc-200 bg-white px-2 font-mono text-xs dark:border-zinc-800 dark:bg-zinc-900"
+                      className="min-h-[42px] shrink-0 rounded-lg border border-zinc-200 bg-white px-2.5 font-mono text-base sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-900"
                     >
                       <option value="ohm">Ω</option>
                       <option value="kohm">kΩ</option>
@@ -1016,13 +1016,13 @@ export default function ElectronicsLabSuiteTool() {
                     min="0"
                     value={t555C}
                     onChange={(e) => setT555C(Number(e.target.value))}
-                    className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-sm font-semibold dark:border-zinc-800 dark:bg-zinc-900"
+                    className="min-h-[42px] w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-base font-semibold tabular-nums sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-900"
                   />
                   <select
                     value={t555CUnit}
                     onChange={(e) => setT555CUnit(e.target.value as CapUnit)}
                     aria-label="Capacitor unit"
-                    className="rounded-lg border border-zinc-200 bg-white px-2 font-mono text-xs dark:border-zinc-800 dark:bg-zinc-900"
+                    className="min-h-[42px] shrink-0 rounded-lg border border-zinc-200 bg-white px-2.5 font-mono text-base sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-900"
                   >
                     <option value="pF">pF</option>
                     <option value="nF">nF</option>
@@ -1037,25 +1037,25 @@ export default function ElectronicsLabSuiteTool() {
               <div className="grid grid-cols-2 gap-3 pt-1">
                 <div className="rounded-xl border border-zinc-900 bg-zinc-900 p-3.5 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950">
                   <div className="text-[11px] opacity-75">Frequency (f)</div>
-                  <div className="mt-1 font-mono text-xl font-bold">
+                  <div className="mt-1 font-mono text-xl font-bold tabular-nums">
                     {formatFreq(t555Calc.freq)}
                   </div>
                 </div>
                 <div className="rounded-xl border border-zinc-200 bg-white p-3.5 dark:border-zinc-800 dark:bg-zinc-900">
                   <div className="text-[11px] text-zinc-500">Duty Cycle</div>
-                  <div className="mt-1 font-mono text-xl font-bold text-emerald-700 dark:text-emerald-400">
+                  <div className="mt-1 font-mono text-xl font-bold text-emerald-700 tabular-nums dark:text-emerald-400">
                     {t555Calc.duty.toFixed(1)}%
                   </div>
                 </div>
                 <div className="rounded-xl border border-zinc-200 bg-white p-3.5 dark:border-zinc-800 dark:bg-zinc-900">
                   <div className="text-[11px] text-zinc-500">Period (T)</div>
-                  <div className="mt-1 font-mono text-sm font-semibold">
+                  <div className="mt-1 font-mono text-sm font-semibold tabular-nums">
                     {formatTime(t555Calc.period)}
                   </div>
                 </div>
                 <div className="rounded-xl border border-zinc-200 bg-white p-3.5 dark:border-zinc-800 dark:bg-zinc-900">
                   <div className="text-[11px] text-zinc-500">T_high / T_low</div>
-                  <div className="mt-1 font-mono text-xs font-semibold">
+                  <div className="mt-1 font-mono text-xs font-semibold tabular-nums">
                     {formatTime(t555Calc.tHigh)} / {formatTime(t555Calc.tLow)}
                   </div>
                 </div>
@@ -1063,7 +1063,7 @@ export default function ElectronicsLabSuiteTool() {
             ) : (
               <div className="rounded-xl border border-zinc-900 bg-zinc-900 p-4 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950">
                 <div className="text-xs opacity-75">One-Shot Output Pulse Width (T = 1.1 · R · C)</div>
-                <div className="mt-1 font-mono text-2xl font-bold">
+                <div className="mt-1 font-mono text-2xl font-bold tabular-nums">
                   {formatTime(t555Calc.pulseWidth)}
                 </div>
               </div>
@@ -1168,7 +1168,7 @@ export default function ElectronicsLabSuiteTool() {
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="space-y-4 rounded-2xl border border-zinc-200 bg-zinc-50/60 p-5 lg:col-span-7 dark:border-zinc-800 dark:bg-zinc-950/50">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex rounded-lg border border-zinc-200 bg-white p-0.5 dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="no-scrollbar inline-flex max-w-full flex-nowrap overflow-x-auto whitespace-nowrap rounded-lg border border-zinc-200 bg-white p-0.5 dark:border-zinc-800 dark:bg-zinc-900">
                 {(
                   [
                     { id: "resistor", label: "Resistors" },
@@ -1181,7 +1181,7 @@ export default function ElectronicsLabSuiteTool() {
                     type="button"
                     onClick={() => handleSwitchCombKind(k.id)}
                     className={cn(
-                      "rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
+                      "shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors",
                       combKind === k.id
                         ? "bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950"
                         : "text-zinc-600 dark:text-zinc-400"
@@ -1209,7 +1209,7 @@ export default function ElectronicsLabSuiteTool() {
                     },
                   ])
                 }
-                className="inline-flex items-center gap-1 rounded-lg bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+                className="inline-flex min-h-[38px] items-center gap-1 rounded-lg bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add Component
@@ -1222,7 +1222,7 @@ export default function ElectronicsLabSuiteTool() {
                   key={item.id}
                   className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-3 py-2 dark:border-zinc-800 dark:bg-zinc-900"
                 >
-                  <span className="w-8 font-mono text-xs font-semibold text-zinc-400">
+                  <span className="w-8 shrink-0 font-mono text-xs font-semibold text-zinc-400 tabular-nums">
                     {combKind === "resistor" ? "R" : combKind === "capacitor" ? "C" : "L"}
                     {idx + 1}
                   </span>
@@ -1240,7 +1240,7 @@ export default function ElectronicsLabSuiteTool() {
                       );
                     }}
                     aria-label={`Component ${idx + 1} value`}
-                    className="w-full rounded-lg border border-zinc-200 bg-zinc-50/70 px-3 py-1.5 font-mono text-sm font-semibold dark:border-zinc-800 dark:bg-zinc-950"
+                    className="min-h-[42px] w-full rounded-lg border border-zinc-200 bg-zinc-50/70 px-3 py-1.5 font-mono text-base font-semibold tabular-nums sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-950"
                   />
                   <select
                     value={item.unit}
@@ -1253,7 +1253,7 @@ export default function ElectronicsLabSuiteTool() {
                       );
                     }}
                     aria-label={`Component ${idx + 1} unit`}
-                    className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 font-mono text-xs dark:border-zinc-800 dark:bg-zinc-950"
+                    className="min-h-[42px] shrink-0 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 font-mono text-base sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-950"
                   >
                     {combKind === "resistor" ? (
                       <>
@@ -1286,7 +1286,7 @@ export default function ElectronicsLabSuiteTool() {
                       )
                     }
                     aria-label={`Remove component ${idx + 1}`}
-                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200 text-zinc-500 hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-35 dark:border-zinc-800 dark:hover:border-red-900/60 dark:hover:bg-red-950/50"
+                    className="inline-flex min-h-[42px] min-w-[42px] shrink-0 items-center justify-center rounded-lg border border-zinc-200 text-zinc-500 hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-35 sm:min-h-[38px] sm:min-w-[38px] dark:border-zinc-800 dark:hover:border-red-900/60 dark:hover:bg-red-950/50"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -1305,7 +1305,7 @@ export default function ElectronicsLabSuiteTool() {
                   {combKind === "capacitor" ? "1 / Σ(1/Ci)" : "Σ Xi"}
                 </span>
               </div>
-              <div className="mt-2 font-mono text-2xl font-bold text-zinc-950 dark:text-zinc-50">
+              <div className="mt-2 font-mono text-2xl font-bold text-zinc-950 tabular-nums dark:text-zinc-50">
                 {formatCombValue(combCalc.series)}
               </div>
               <svg
@@ -1332,7 +1332,7 @@ export default function ElectronicsLabSuiteTool() {
                   {combKind === "capacitor" ? "Σ Ci" : "1 / Σ(1/Xi)"}
                 </span>
               </div>
-              <div className="mt-2 font-mono text-2xl font-bold text-emerald-700 dark:text-emerald-400">
+              <div className="mt-2 font-mono text-2xl font-bold text-emerald-700 tabular-nums dark:text-emerald-400">
                 {formatCombValue(combCalc.parallel)}
               </div>
               <svg

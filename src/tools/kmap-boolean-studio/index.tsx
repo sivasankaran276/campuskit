@@ -797,7 +797,7 @@ export default function KmapBooleanStudioTool() {
         <div
           role="tablist"
           aria-label="K-Map and Boolean studio tabs"
-          className="flex flex-wrap gap-1.5 rounded-xl border border-zinc-200 bg-zinc-100/80 p-1 dark:border-zinc-800 dark:bg-zinc-900"
+          className="no-scrollbar flex max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto whitespace-nowrap rounded-xl border border-zinc-200 bg-zinc-100/80 p-1 dark:border-zinc-800 dark:bg-zinc-900"
         >
           {(
             [
@@ -815,13 +815,13 @@ export default function KmapBooleanStudioTool() {
                 aria-selected={active}
                 onClick={() => setActiveTab(tab.id)}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all",
+                  "inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-all",
                   active
                     ? "bg-white text-zinc-950 shadow-2xs dark:bg-zinc-800 dark:text-zinc-50"
                     : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
                 )}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon className="h-3.5 w-3.5 shrink-0" />
                 {tab.label}
               </button>
             );
@@ -869,14 +869,14 @@ export default function KmapBooleanStudioTool() {
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 dark:border-zinc-800 dark:bg-zinc-950">
+              <div className="no-scrollbar inline-flex max-w-full flex-nowrap overflow-x-auto whitespace-nowrap rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 dark:border-zinc-800 dark:bg-zinc-950">
                 {([2, 3, 4] as const).map((cnt) => (
                   <button
                     key={cnt}
                     type="button"
                     onClick={() => handleChangeVarCount(cnt)}
                     className={cn(
-                      "rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
+                      "shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors",
                       varCount === cnt
                         ? "bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950"
                         : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
@@ -914,18 +914,18 @@ export default function KmapBooleanStudioTool() {
               </div>
             </div>
 
-            <div className="overflow-x-auto rounded-2xl border border-zinc-200 bg-zinc-50/60 p-4 sm:p-5 dark:border-zinc-800 dark:bg-zinc-950/50">
+            <div className="overflow-x-auto rounded-2xl border border-zinc-200 bg-zinc-50/60 p-2.5 sm:p-5 dark:border-zinc-800 dark:bg-zinc-950/50">
               <div className="mx-auto w-fit">
-                <table className="border-separate border-spacing-2">
+                <table className="border-separate border-spacing-1.5 sm:border-spacing-2">
                   <thead>
                     <tr>
-                      <th className="p-2 text-right font-mono text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+                      <th className="p-1 text-right font-mono text-[11px] font-semibold whitespace-nowrap text-zinc-500 tabular-nums sm:p-2 sm:text-xs dark:text-zinc-400">
                         {rowLabel} \ {colLabel}
                       </th>
                       {colCodes.map((col) => (
                         <th
                           key={col}
-                          className="pb-1 text-center font-mono text-xs font-semibold text-zinc-700 dark:text-zinc-300"
+                          className="pb-1 text-center font-mono text-[11px] font-semibold text-zinc-700 tabular-nums sm:text-xs dark:text-zinc-300"
                         >
                           {toBin(col, colBits)}
                         </th>
@@ -935,7 +935,7 @@ export default function KmapBooleanStudioTool() {
                   <tbody>
                     {rowCodes.map((row) => (
                       <tr key={row}>
-                        <th className="pr-2 text-right font-mono text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                        <th className="pr-1 text-right font-mono text-[11px] font-semibold text-zinc-700 tabular-nums sm:pr-2 sm:text-xs dark:text-zinc-300">
                           {toBin(row, rowBits)}
                         </th>
                         {colCodes.map((col) => {
@@ -967,20 +967,20 @@ export default function KmapBooleanStudioTool() {
                                 onClick={() => cycleCell(minterm)}
                                 aria-label={`Minterm ${minterm}, value ${val}. Click to cycle.`}
                                 className={cn(
-                                  "relative flex h-16 w-16 flex-col items-center justify-center rounded-xl border-2 font-mono transition-all sm:h-18 sm:w-18",
+                                  "relative flex h-12 min-h-[48px] w-12 min-w-[48px] flex-col items-center justify-center rounded-xl border-2 font-mono tabular-nums transition-all active:scale-95 sm:h-18 sm:w-18",
                                   groupStyle
                                     ? cn(groupStyle.border, groupStyle.bg)
                                     : "border-zinc-200 bg-white hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-600",
                                   dimmed && "opacity-40"
                                 )}
                               >
-                                <span className="absolute top-1 left-1.5 text-[9px] font-medium text-zinc-400 dark:text-zinc-500">
+                                <span className="absolute top-0.5 left-1 font-mono text-[8px] font-medium text-zinc-400 tabular-nums sm:top-1 sm:left-1.5 sm:text-[9px] dark:text-zinc-500">
                                   m{minterm}
                                 </span>
 
                                 <span
                                   className={cn(
-                                    "text-lg font-bold",
+                                    "text-base font-bold tabular-nums sm:text-lg",
                                     val === 1
                                       ? "text-zinc-950 dark:text-zinc-50"
                                       : val === "X"
@@ -992,7 +992,7 @@ export default function KmapBooleanStudioTool() {
                                 </span>
 
                                 {matchingGroupIndices.length > 0 ? (
-                                  <span className="absolute right-1.5 bottom-1 flex gap-0.5">
+                                  <span className="absolute right-1 bottom-0.5 flex gap-0.5 sm:right-1.5 sm:bottom-1">
                                     {matchingGroupIndices.slice(0, 4).map((gIdx) => (
                                       <span
                                         key={gIdx}
@@ -1052,7 +1052,7 @@ export default function KmapBooleanStudioTool() {
 
             <div className="space-y-3 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/50">
               <h3 className="text-xs font-semibold tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
-                Minimal Groups ({solved.groups.length})
+                Minimal Groups (<span className="font-mono tabular-nums">{solved.groups.length}</span>)
               </h3>
               {solved.groups.length === 0 ? (
                 <p className="text-xs text-zinc-500 dark:text-zinc-400">
@@ -1071,13 +1071,13 @@ export default function KmapBooleanStudioTool() {
                         onFocus={() => setHoveredGroupIdx(idx)}
                         onBlur={() => setHoveredGroupIdx(null)}
                         className={cn(
-                          "inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 font-mono text-xs font-semibold transition-transform hover:scale-[1.02]",
+                          "inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 font-mono text-xs font-semibold tabular-nums transition-transform hover:scale-[1.02]",
                           color.badge
                         )}
                       >
                         <span className={cn("h-2 w-2 rounded-full", color.dot)} />
                         <span>{group.term}</span>
-                        <span className="text-[10px] opacity-75">
+                        <span className="text-[10px] opacity-75 tabular-nums">
                           ({group.cells.map((c) => `m${c}`).join(",")})
                         </span>
                       </button>
@@ -1092,7 +1092,7 @@ export default function KmapBooleanStudioTool() {
               ) : null}
             </div>
 
-            <div className="space-y-2.5 rounded-xl border border-zinc-200 bg-zinc-50/70 p-4 font-mono text-xs dark:border-zinc-800 dark:bg-zinc-950/60">
+            <div className="space-y-2.5 rounded-xl border border-zinc-200 bg-zinc-50/70 p-4 font-mono text-xs tabular-nums dark:border-zinc-800 dark:bg-zinc-950/60">
               <div>
                 <span className="font-semibold text-zinc-500 dark:text-zinc-400">
                   Minterms Σm:{" "}
@@ -1139,13 +1139,13 @@ export default function KmapBooleanStudioTool() {
                 value={exprInput}
                 onChange={(event) => setExprInput(event.target.value)}
                 placeholder="e.g. A'B + C(A ^ B) or (A & B) | !C"
-                className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 font-mono text-sm font-semibold text-zinc-950 focus:border-zinc-400 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
+                className="min-h-[42px] w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2 font-mono text-base font-semibold text-zinc-950 focus:border-zinc-400 focus:outline-none sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
               />
               <button
                 type="button"
                 disabled={!truthTable}
                 onClick={handleLoadIntoKmap}
-                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+                className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-[38px] dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
               >
                 Load into K-Map
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -1177,7 +1177,7 @@ export default function KmapBooleanStudioTool() {
 
           {truthTable ? (
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-3 font-mono text-xs dark:border-zinc-800 dark:bg-zinc-900/50">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-3 font-mono text-xs tabular-nums dark:border-zinc-800 dark:bg-zinc-900/50">
                 <div>
                   <span className="font-semibold text-zinc-500 dark:text-zinc-400">
                     Minterms:{" "}
@@ -1188,16 +1188,16 @@ export default function KmapBooleanStudioTool() {
                       : "None (Always 0)"}
                   </span>
                 </div>
-                <span className="text-zinc-500 dark:text-zinc-400">
+                <span className="font-mono text-zinc-500 tabular-nums dark:text-zinc-400">
                   {truthTable.minterms.length} / {truthTable.rows.length} rows TRUE
                 </span>
               </div>
 
-              <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
-                <table className="w-full border-collapse text-center font-mono text-xs">
-                  <thead>
-                    <tr className="border-b border-zinc-200 bg-zinc-50 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-400">
-                      <th className="px-3 py-2.5 font-semibold">Minterm</th>
+              <div className="max-h-[420px] overflow-x-auto overflow-y-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
+                <table className="w-full border-collapse text-center font-mono text-xs tabular-nums">
+                  <thead className="sticky top-0 z-10">
+                    <tr className="border-b border-zinc-200 bg-zinc-50/95 text-zinc-600 backdrop-blur-xs dark:border-zinc-800 dark:bg-zinc-900/95 dark:text-zinc-400">
+                      <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Minterm</th>
                       {truthTable.usedVars.map((v) => (
                         <th key={v} className="px-3 py-2.5 font-semibold">
                           {v}

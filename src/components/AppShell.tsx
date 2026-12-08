@@ -2,11 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useMemo, useState, type ReactNode } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import {
   Clock,
   Download,
   Home,
+  LayoutGrid,
   Menu,
   MessageSquarePlus,
   Moon,
@@ -33,6 +42,77 @@ import {
   getToolsByCategory,
 } from "@/registry/tools";
 import { TOOL_CATEGORIES, type ToolDefinition } from "@/registry/types";
+
+const SIDEBAR_COLLAPSED_STORAGE_KEY = "campuskit:sidebar-collapsed";
+const sidebarCollapsedListeners = new Set<() => void>();
+
+function subscribeSidebarCollapsed(listener: () => void) {
+  sidebarCollapsedListeners.add(listener);
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === null || event.key === SIDEBAR_COLLAPSED_STORAGE_KEY) {
+      listener();
+    }
+  };
+  if (typeof window !== "undefined") {
+    window.addEventListener("storage", handleStorage);
+  }
+  return () => {
+    sidebarCollapsedListeners.delete(listener);
+    if (typeof window !== "undefined") {
+      window.removeEventListener("storage", handleStorage);
+    }
+  };
+}
+
+function getSidebarCollapsedSnapshot(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+function getSidebarCollapsedServerSnapshot(): boolean {
+  return false;
+}
+
+function toggleSidebarCollapsedPreference() {
+  if (typeof window === "undefined") return;
+  const next = !getSidebarCollapsedSnapshot();
+  try {
+    window.localStorage.setItem(SIDEBAR_COLLAPSED_STORAGE_KEY, String(next));
+  } catch {
+    // Ignore storage quota or private-mode errors
+  }
+  for (const listener of sidebarCollapsedListeners) {
+    listener();
+  }
+}
+
+function subscribeLocationHash(callback: () => void) {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("hashchange", callback);
+  window.addEventListener("popstate", callback);
+  window.addEventListener("campuskit:category-select", callback);
+  window.addEventListener("campuskit:favorites-select", callback);
+  window.addEventListener("campuskit:home-reset", callback);
+  return () => {
+    window.removeEventListener("hashchange", callback);
+    window.removeEventListener("popstate", callback);
+    window.removeEventListener("campuskit:category-select", callback);
+    window.removeEventListener("campuskit:favorites-select", callback);
+    window.removeEventListener("campuskit:home-reset", callback);
+  };
+}
+
+function getLocationHashSnapshot(): string {
+  return typeof window === "undefined" ? "" : window.location.hash;
+}
+
+function getLocationHashServerSnapshot(): string {
+  return "";
+}
 
 function BrandMark({ className }: { className?: string }) {
   return (
@@ -160,7 +240,7 @@ function SidebarNavContent({
           }}
           title={collapsed ? "Home" : undefined}
           className={cn(
-            "flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors",
+            "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
             collapsed && "justify-center px-2",
             isHomeActive
               ? "bg-surface text-foreground shadow-2xs ring-1 ring-border"
@@ -200,8 +280,8 @@ function SidebarNavContent({
                   onClick={onNavigate}
                   title={collapsed ? tool.title : undefined}
                   className={cn(
-                    "flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors",
-                    collapsed && "justify-center px-2",
+                    "flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                    collapsed && "justify-center px-2 py-2",
                     active
                       ? "bg-surface font-medium text-foreground shadow-2xs ring-1 ring-border"
                       : "text-muted-foreground hover:bg-surface-subtle hover:text-foreground"
@@ -244,8 +324,8 @@ function SidebarNavContent({
                   onClick={onNavigate}
                   title={collapsed ? tool.title : undefined}
                   className={cn(
-                    "flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors",
-                    collapsed && "justify-center px-2",
+                    "flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                    collapsed && "justify-center px-2 py-2",
                     active
                       ? "bg-surface font-medium text-foreground shadow-2xs ring-1 ring-border"
                       : "text-muted-foreground hover:bg-surface-subtle hover:text-foreground"
@@ -289,19 +369,21 @@ function SidebarNavContent({
                     window.history.replaceState(null, "", nextHash);
                   }
                   window.dispatchEvent(new Event("campuskit:category-select"));
+                  const section = document.getElementById("workbench-tools");
+                  section?.scrollIntoView({ behavior: "smooth", block: "start" });
                 }
               }}
               title={collapsed ? `${category} (${count})` : undefined}
               className={cn(
-                "group flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-[13px] text-muted-foreground transition-colors hover:bg-surface-subtle hover:text-foreground",
-                collapsed && "justify-center px-2"
+                "group flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-[13px] text-muted-foreground transition-colors hover:bg-surface-subtle hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                collapsed && "justify-center px-2 py-2"
               )}
             >
               <span className="flex min-w-0 items-center gap-2.5">
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "h-2 w-2 shrink-0 rounded-full transition-transform group-hover:scale-110",
+                    "h-2 w-2 shrink-0 rounded-full transition-transform group-hover:scale-125",
                     dotClass
                   )}
                 />
@@ -352,8 +434,8 @@ function SidebarFooter({
         }}
         title={collapsed ? "Request a Tool" : undefined}
         className={cn(
-          "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-surface-subtle hover:text-foreground",
-          collapsed && "justify-center px-2"
+          "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-surface-subtle hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+          collapsed && "justify-center px-2 py-2"
         )}
       >
         <MessageSquarePlus className="h-3.5 w-3.5 shrink-0" />
@@ -412,13 +494,320 @@ function SidebarFooter({
   );
 }
 
+interface MobileBottomDockProps {
+  commandOpen: boolean;
+  mobileMenuPath: string | null;
+  onOpenSearch: () => void;
+  onToggleBrowse: () => void;
+  onCloseOverlays: () => void;
+}
+
+function MobileBottomDockInner({
+  commandOpen,
+  mobileMenuPath,
+  onOpenSearch,
+  onToggleBrowse,
+  onCloseOverlays,
+}: MobileBottomDockProps) {
+  const pathname = usePathname();
+  const { favorites } = useUserPrefs();
+  const hash = useSyncExternalStore(
+    subscribeLocationHash,
+    getLocationHashSnapshot,
+    getLocationHashServerSnapshot
+  );
+
+  const mobileMenuOpen = mobileMenuPath !== null && mobileMenuPath === pathname;
+  const isBrowseActive = mobileMenuOpen;
+  const isSearchActive = !mobileMenuOpen && commandOpen;
+  const isSavedActive =
+    !mobileMenuOpen && !commandOpen && pathname === "/" && hash === "#favorites";
+  const isHomeActive =
+    !mobileMenuOpen && !commandOpen && pathname === "/" && hash !== "#favorites";
+
+  return (
+    <nav
+      aria-label="Mobile quick navigation"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+    >
+      <div className="grid grid-cols-4">
+        <Link
+          href="/"
+          onClick={() => {
+            onCloseOverlays();
+            if (typeof window !== "undefined" && window.location.pathname === "/") {
+              if (window.location.hash) {
+                window.history.replaceState(null, "", "/");
+              }
+              window.dispatchEvent(new Event("campuskit:home-reset"));
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+          }}
+          aria-current={isHomeActive ? "page" : undefined}
+          className={cn(
+            "relative flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent",
+            isHomeActive
+              ? "text-accent"
+              : "text-muted-foreground hover:text-foreground"
+          )}
+        >
+          {isHomeActive ? (
+            <span
+              aria-hidden="true"
+              className="absolute top-1.5 h-1 w-1 rounded-full bg-accent"
+            />
+          ) : null}
+          <Home className="h-[18px] w-[18px]" />
+          <span>Home</span>
+        </Link>
+
+        <button
+          type="button"
+          onClick={onOpenSearch}
+          aria-pressed={isSearchActive}
+          className={cn(
+            "relative flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent",
+            isSearchActive
+              ? "text-accent"
+              : "text-muted-foreground hover:text-foreground"
+          )}
+        >
+          {isSearchActive ? (
+            <span
+              aria-hidden="true"
+              className="absolute top-1.5 h-1 w-1 rounded-full bg-accent"
+            />
+          ) : null}
+          <Search className="h-[18px] w-[18px]" />
+          <span>Search</span>
+        </button>
+
+        <Link
+          href="/#favorites"
+          onClick={() => {
+            onCloseOverlays();
+            if (typeof window !== "undefined" && window.location.pathname === "/") {
+              if (window.location.hash !== "#favorites") {
+                window.history.replaceState(null, "", "#favorites");
+              }
+              window.dispatchEvent(new Event("campuskit:favorites-select"));
+              const section = document.getElementById("workbench-tools");
+              section?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          }}
+          aria-current={isSavedActive ? "page" : undefined}
+          className={cn(
+            "relative flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent",
+            isSavedActive
+              ? "text-accent"
+              : "text-muted-foreground hover:text-foreground"
+          )}
+        >
+          {isSavedActive ? (
+            <span
+              aria-hidden="true"
+              className="absolute top-1.5 h-1 w-1 rounded-full bg-accent"
+            />
+          ) : null}
+          <span className="relative">
+            <Star
+              className={cn(
+                "h-[18px] w-[18px]",
+                isSavedActive && "fill-current"
+              )}
+            />
+            {favorites.length > 0 ? (
+              <span
+                aria-hidden="true"
+                className="absolute -top-1 -right-2 inline-flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-accent px-1 font-mono text-[9px] font-semibold leading-none text-accent-foreground tabular-nums"
+              >
+                {favorites.length > 9 ? "9+" : favorites.length}
+              </span>
+            ) : null}
+          </span>
+          <span>Saved</span>
+        </Link>
+
+        <button
+          type="button"
+          onClick={onToggleBrowse}
+          aria-expanded={mobileMenuOpen}
+          aria-controls="mobile-navigation-drawer"
+          className={cn(
+            "relative flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent",
+            isBrowseActive
+              ? "text-accent"
+              : "text-muted-foreground hover:text-foreground"
+          )}
+        >
+          {isBrowseActive ? (
+            <span
+              aria-hidden="true"
+              className="absolute top-1.5 h-1 w-1 rounded-full bg-accent"
+            />
+          ) : null}
+          <LayoutGrid className="h-[18px] w-[18px]" />
+          <span>Browse</span>
+        </button>
+      </div>
+    </nav>
+  );
+}
+
+function MobileNavigationDrawer({
+  mobileMenuPath,
+  onClose,
+  onOpenRequestTool,
+}: {
+  mobileMenuPath: string | null;
+  onClose: () => void;
+  onOpenRequestTool: () => void;
+}) {
+  const pathname = usePathname();
+  const mobileMenuOpen = mobileMenuPath !== null && mobileMenuPath === pathname;
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+      }
+    };
+
+    const handleNavigationEvent = () => {
+      onClose();
+    };
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("hashchange", handleNavigationEvent);
+    window.addEventListener("popstate", handleNavigationEvent);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("hashchange", handleNavigationEvent);
+      window.removeEventListener("popstate", handleNavigationEvent);
+    };
+  }, [mobileMenuOpen, onClose]);
+
+  return (
+    <div
+      id="mobile-navigation-drawer"
+      aria-hidden={!mobileMenuOpen}
+      className={cn(
+        "fixed inset-0 z-50 flex transition-all duration-200 lg:hidden",
+        mobileMenuOpen
+          ? "visible pointer-events-auto"
+          : "invisible pointer-events-none"
+      )}
+    >
+      <div
+        role="presentation"
+        onClick={onClose}
+        className={cn(
+          "fixed inset-0 bg-black/45 backdrop-blur-sm transition-opacity duration-200 dark:bg-black/60",
+          mobileMenuOpen ? "opacity-100" : "opacity-0"
+        )}
+      />
+      <aside
+        aria-label="Mobile navigation"
+        className={cn(
+          "relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-border bg-background pb-[env(safe-area-inset-bottom)] shadow-2xl transition-transform duration-200 ease-out",
+          mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+        )}
+      >
+        <div className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4">
+          <Link
+            href="/"
+            onClick={() => {
+              onClose();
+              if (
+                typeof window !== "undefined" &&
+                window.location.pathname === "/"
+              ) {
+                if (window.location.hash) {
+                  window.history.replaceState(null, "", "/");
+                }
+                window.dispatchEvent(new Event("campuskit:home-reset"));
+              }
+            }}
+            className="flex items-center gap-2.5 text-sm font-semibold tracking-tight text-foreground"
+          >
+            <BrandMark />
+            <span>CampusKit</span>
+          </Link>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close navigation menu"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-subtle hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <SidebarNavContent
+          collapsed={false}
+          onNavigate={onClose}
+          pathname={pathname}
+        />
+
+        <SidebarFooter
+          collapsed={false}
+          onNavigate={onClose}
+          onOpenRequestTool={onOpenRequestTool}
+        />
+      </aside>
+    </div>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const { theme, toggleTheme, activeApiKey, openSettings } = useUserPrefs();
   const { canInstall, promptInstall } = usePwaInstall();
-  const [desktopCollapsed, setDesktopCollapsed] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const desktopCollapsed = useSyncExternalStore(
+    subscribeSidebarCollapsed,
+    getSidebarCollapsedSnapshot,
+    getSidebarCollapsedServerSnapshot
+  );
+
+  // Keying drawer open state to the active pathname guarantees instant auto-close on route navigation.
+  const [mobileMenuPath, setMobileMenuPath] = useState<string | null>(null);
   const [commandOpen, setCommandOpen] = useState(false);
   const [requestToolOpen, setRequestToolOpen] = useState(false);
+
+  const closeMobileMenu = useCallback(() => {
+    setMobileMenuPath(null);
+  }, []);
+
+  const openMobileMenu = useCallback(() => {
+    setCommandOpen(false);
+    const currentPath =
+      typeof window !== "undefined" ? window.location.pathname : "/";
+    setMobileMenuPath(currentPath);
+  }, []);
+
+  const toggleMobileMenu = useCallback(() => {
+    setCommandOpen(false);
+    const currentPath =
+      typeof window !== "undefined" ? window.location.pathname : "/";
+    setMobileMenuPath((prev) => (prev === currentPath ? null : currentPath));
+  }, []);
+
+  const handleOpenSearchFromDock = useCallback(() => {
+    setMobileMenuPath(null);
+    setCommandOpen(true);
+  }, []);
+
+  const handleCloseOverlays = useCallback(() => {
+    setMobileMenuPath(null);
+    setCommandOpen(false);
+  }, []);
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-background text-foreground">
@@ -428,15 +817,24 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setMobileMenuOpen(true)}
+              onClick={openMobileMenu}
               aria-label="Open navigation menu"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-subtle hover:text-foreground lg:hidden"
+              aria-controls="mobile-navigation-drawer"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-subtle hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent lg:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>
 
             <Link
               href="/"
+              onClick={() => {
+                if (typeof window !== "undefined" && window.location.pathname === "/") {
+                  if (window.location.hash) {
+                    window.history.replaceState(null, "", "/");
+                  }
+                  window.dispatchEvent(new Event("campuskit:home-reset"));
+                }
+              }}
               className="flex items-center gap-2.5 rounded-lg py-1 pr-1 text-sm font-semibold tracking-tight text-foreground transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <BrandMark />
@@ -445,10 +843,15 @@ export function AppShell({ children }: { children: ReactNode }) {
 
             <button
               type="button"
-              onClick={() => setDesktopCollapsed((prev) => !prev)}
+              onClick={toggleSidebarCollapsedPreference}
               aria-label={desktopCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-              title={desktopCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-              className="ml-1 hidden h-7 w-7 items-center justify-center rounded-md text-muted-foreground/75 transition-colors hover:bg-surface-subtle hover:text-foreground lg:inline-flex"
+              aria-expanded={!desktopCollapsed}
+              title={
+                desktopCollapsed
+                  ? "Expand sidebar"
+                  : "Collapse sidebar to icon rail"
+              }
+              className="ml-1 hidden h-7 w-7 items-center justify-center rounded-md text-muted-foreground/75 transition-colors hover:bg-surface-subtle hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent lg:flex"
             >
               {desktopCollapsed ? (
                 <PanelLeftOpen className="h-3.5 w-3.5" />
@@ -483,7 +886,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={promptInstall}
                 title="Install CampusKit for offline use"
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-accent/30 bg-accent-soft px-2.5 text-xs font-medium text-accent transition-colors hover:border-accent/50 hover:bg-accent/15"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-accent/30 bg-accent-soft px-2.5 text-xs font-medium text-accent transition-colors hover:border-accent/50 hover:bg-accent/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span className="hidden md:inline">Install App</span>
@@ -528,12 +931,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       <div className="flex min-h-0 flex-1">
-        {/* Desktop Sidebar */}
+        {/* Desktop Sidebar (64px slim icon rail when collapsed) */}
         <aside
           aria-label="Sidebar"
           className={cn(
-            "hidden shrink-0 border-r border-border bg-background/60 transition-[width] duration-200 lg:sticky lg:top-14 lg:flex lg:h-[calc(100vh-3.5rem)] lg:flex-col",
-            desktopCollapsed ? "w-14" : "w-60"
+            "hidden shrink-0 border-r border-border bg-background/60 transition-[width] duration-200 ease-out lg:sticky lg:top-14 lg:flex lg:h-[calc(100vh-3.5rem)] lg:flex-col",
+            desktopCollapsed ? "w-16" : "w-60"
           )}
         >
           <Suspense
@@ -550,66 +953,20 @@ export function AppShell({ children }: { children: ReactNode }) {
           />
         </aside>
 
-        {/* Mobile Drawer */}
-        {mobileMenuOpen ? (
-          <div className="fixed inset-0 z-40 flex lg:hidden">
-            <div
-              role="presentation"
-              onClick={() => setMobileMenuOpen(false)}
-              className="fixed inset-0 bg-black/45 backdrop-blur-[2px]"
-            />
-            <aside
-              aria-label="Mobile navigation"
-              className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-border bg-background shadow-2xl"
-            >
-              <div className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4">
-                <Link
-                  href="/"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-2.5 text-sm font-semibold tracking-tight text-foreground"
-                >
-                  <BrandMark />
-                  <span>CampusKit</span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setMobileMenuOpen(false)}
-                  aria-label="Close navigation menu"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-subtle hover:text-foreground"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-
-              <Suspense
-                fallback={
-                  <SidebarNavContent
-                    collapsed={false}
-                    onNavigate={() => setMobileMenuOpen(false)}
-                    pathname={null}
-                  />
-                }
-              >
-                <SidebarNavWithPath
-                  collapsed={false}
-                  onNavigate={() => setMobileMenuOpen(false)}
-                />
-              </Suspense>
-
-              <SidebarFooter
-                collapsed={false}
-                onNavigate={() => setMobileMenuOpen(false)}
-                onOpenRequestTool={() => setRequestToolOpen(true)}
-              />
-            </aside>
-          </div>
-        ) : null}
+        {/* Mobile Slide-Over Drawer with smooth transition and backdrop blur */}
+        <Suspense fallback={null}>
+          <MobileNavigationDrawer
+            mobileMenuPath={mobileMenuPath}
+            onClose={closeMobileMenu}
+            onOpenRequestTool={() => setRequestToolOpen(true)}
+          />
+        </Suspense>
 
         {/* Main Workspace Column */}
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex min-w-0 flex-1 flex-col pb-24 md:pb-10">
           <main className="flex-1">{children}</main>
 
-          <footer className="border-t border-border/80 px-4 pt-3.5 pb-20 sm:px-6 md:pb-3.5 lg:hidden">
+          <footer className="border-t border-border/80 px-4 py-4 sm:px-6 lg:hidden">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
               <div className="flex items-center gap-2">
                 <a
@@ -657,17 +1014,16 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </div>
 
-      {!mobileMenuOpen && !commandOpen ? (
-        <button
-          type="button"
-          onClick={() => setCommandOpen(true)}
-          aria-label="Search tools"
-          className="fixed right-5 bottom-5 z-40 inline-flex h-11 items-center gap-2 rounded-full border border-border-strong bg-foreground px-4 text-xs font-semibold text-background shadow-lg shadow-black/20 transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background md:hidden"
-        >
-          <Search className="h-4 w-4 text-accent" />
-          <span>Search</span>
-        </button>
-      ) : null}
+      {/* Native-Style Mobile Bottom Navigation Dock */}
+      <Suspense fallback={null}>
+        <MobileBottomDockInner
+          commandOpen={commandOpen}
+          mobileMenuPath={mobileMenuPath}
+          onOpenSearch={handleOpenSearchFromDock}
+          onToggleBrowse={toggleMobileMenu}
+          onCloseOverlays={handleCloseOverlays}
+        />
+      </Suspense>
 
       <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} />
       <SettingsModal />

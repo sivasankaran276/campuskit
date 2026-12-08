@@ -420,7 +420,7 @@ export default function CgpaWhatIfSimulatorTool() {
       <div
         role="tablist"
         aria-label="CGPA and SGPA tools"
-        className="inline-flex rounded-xl border border-zinc-200 bg-zinc-100/80 p-1 dark:border-zinc-800 dark:bg-zinc-900"
+        className="no-scrollbar inline-flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto whitespace-nowrap rounded-xl border border-zinc-200 bg-zinc-100/80 p-1 dark:border-zinc-800 dark:bg-zinc-900"
       >
         <button
           type="button"
@@ -428,13 +428,13 @@ export default function CgpaWhatIfSimulatorTool() {
           aria-selected={activeTab === "sgpa"}
           onClick={() => setActiveTab("sgpa")}
           className={cn(
-            "inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-all sm:text-sm",
+            "inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold whitespace-nowrap transition-all sm:text-sm",
             activeTab === "sgpa"
               ? "bg-white text-zinc-950 shadow-2xs dark:bg-zinc-800 dark:text-zinc-50"
               : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
           )}
         >
-          <Calculator className="h-4 w-4" />
+          <Calculator className="h-4 w-4 shrink-0" />
           SGPA Builder
         </button>
         <button
@@ -443,13 +443,13 @@ export default function CgpaWhatIfSimulatorTool() {
           aria-selected={activeTab === "whatif"}
           onClick={() => setActiveTab("whatif")}
           className={cn(
-            "inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-all sm:text-sm",
+            "inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold whitespace-nowrap transition-all sm:text-sm",
             activeTab === "whatif"
               ? "bg-white text-zinc-950 shadow-2xs dark:bg-zinc-800 dark:text-zinc-50"
               : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
           )}
         >
-          <Target className="h-4 w-4" />
+          <Target className="h-4 w-4 shrink-0" />
           CGPA What-If Simulator
         </button>
       </div>
@@ -469,14 +469,33 @@ export default function CgpaWhatIfSimulatorTool() {
                   10-Point University Scale · Saved Locally
                 </span>
                 <h2 className="text-lg font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
-                  {sgpaSummary.totalCredits > 0
-                    ? `Current Semester SGPA: ${sgpaSummary.sgpa.toFixed(2)}`
-                    : "Add your subjects to calculate SGPA"}
+                  {sgpaSummary.totalCredits > 0 ? (
+                    <>
+                      Current Semester SGPA:{" "}
+                      <span className="font-mono tabular-nums">
+                        {sgpaSummary.sgpa.toFixed(2)}
+                      </span>
+                    </>
+                  ) : (
+                    "Add your subjects to calculate SGPA"
+                  )}
                 </h2>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                  {sgpaSummary.totalCredits > 0
-                    ? `Approx. ${(sgpaSummary.sgpa * 9.5).toFixed(1)}% (×9.5) or ${(sgpaSummary.sgpa * 10).toFixed(1)}% (×10) depending on your university formula.`
-                    : "Customize credits and exact grade points for any Indian university grading rubric."}
+                  {sgpaSummary.totalCredits > 0 ? (
+                    <>
+                      Approx.{" "}
+                      <span className="font-mono tabular-nums">
+                        {(sgpaSummary.sgpa * 9.5).toFixed(1)}%
+                      </span>{" "}
+                      (×9.5) or{" "}
+                      <span className="font-mono tabular-nums">
+                        {(sgpaSummary.sgpa * 10).toFixed(1)}%
+                      </span>{" "}
+                      (×10) depending on your university formula.
+                    </>
+                  ) : (
+                    "Customize credits and exact grade points for any Indian university grading rubric."
+                  )}
                 </p>
               </div>
             </div>
@@ -486,7 +505,7 @@ export default function CgpaWhatIfSimulatorTool() {
                 <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                   Total Credits
                 </div>
-                <div className="mt-1 font-mono text-lg font-bold text-zinc-950 dark:text-zinc-50">
+                <div className="mt-1 font-mono text-lg font-bold text-zinc-950 tabular-nums dark:text-zinc-50">
                   {sgpaSummary.totalCredits}
                 </div>
               </div>
@@ -494,7 +513,7 @@ export default function CgpaWhatIfSimulatorTool() {
                 <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                   Grade Points
                 </div>
-                <div className="mt-1 font-mono text-lg font-bold text-zinc-950 dark:text-zinc-50">
+                <div className="mt-1 font-mono text-lg font-bold text-zinc-950 tabular-nums dark:text-zinc-50">
                   {sgpaSummary.weightedPoints.toFixed(1)}
                 </div>
               </div>
@@ -502,7 +521,7 @@ export default function CgpaWhatIfSimulatorTool() {
                 <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                   Subjects
                 </div>
-                <div className="mt-1 font-mono text-lg font-bold text-zinc-950 dark:text-zinc-50">
+                <div className="mt-1 font-mono text-lg font-bold text-zinc-950 tabular-nums dark:text-zinc-50">
                   {courses.length}
                 </div>
               </div>
@@ -527,7 +546,7 @@ export default function CgpaWhatIfSimulatorTool() {
                 value={newName}
                 onChange={(event) => setNewName(event.target.value)}
                 placeholder="e.g. Algorithms"
-                className="mt-1 w-full rounded-lg border border-zinc-200 bg-zinc-50/70 px-3 py-1.5 text-xs text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-400 focus:bg-white focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+                className="mt-1 min-h-[42px] w-full rounded-lg border border-zinc-200 bg-zinc-50/70 px-3 py-1.5 text-base text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-400 focus:bg-white focus:outline-none sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
               />
             </div>
 
@@ -549,7 +568,7 @@ export default function CgpaWhatIfSimulatorTool() {
                   onChange={(event) =>
                     setNewCredits(clampCredits(Number(event.target.value)))
                   }
-                  className="mt-1 w-full rounded-lg border border-zinc-200 bg-zinc-50/70 px-2.5 py-1.5 font-mono text-xs text-zinc-950 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+                  className="mt-1 min-h-[42px] w-full rounded-lg border border-zinc-200 bg-zinc-50/70 px-2.5 py-1.5 font-mono text-base text-zinc-950 tabular-nums sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
                 />
               </div>
 
@@ -571,7 +590,7 @@ export default function CgpaWhatIfSimulatorTool() {
                       setNewGradePoints(preset.points);
                     }
                   }}
-                  className="mt-1 w-full rounded-lg border border-zinc-200 bg-zinc-50/70 px-2 py-1.5 text-xs font-medium text-zinc-950 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+                  className="mt-1 min-h-[42px] w-full rounded-lg border border-zinc-200 bg-zinc-50/70 px-2 py-1.5 text-base font-medium text-zinc-950 sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
                 >
                   {GRADE_SCALE.map((grade) => (
                     <option key={grade.code} value={grade.code}>
@@ -601,7 +620,7 @@ export default function CgpaWhatIfSimulatorTool() {
                     setNewGradePoints(pts);
                     setNewGradeCode(findGradeCodeForPoints(pts));
                   }}
-                  className="mt-1 w-full rounded-lg border border-zinc-200 bg-zinc-50/70 px-2.5 py-1.5 font-mono text-xs text-zinc-950 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+                  className="mt-1 min-h-[42px] w-full rounded-lg border border-zinc-200 bg-zinc-50/70 px-2.5 py-1.5 font-mono text-base text-zinc-950 tabular-nums sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
                 />
               </div>
             </div>
@@ -609,7 +628,7 @@ export default function CgpaWhatIfSimulatorTool() {
             <div className="flex items-end sm:col-span-3">
               <button
                 type="submit"
-                className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-zinc-950 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+                className="flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-lg bg-zinc-950 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 sm:min-h-[38px] dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add Subject
@@ -656,28 +675,56 @@ export default function CgpaWhatIfSimulatorTool() {
               </div>
             ) : (
               <div className="space-y-2">
+                <div className="hidden px-3 text-[11px] font-semibold tracking-wider text-zinc-400 uppercase sm:grid sm:grid-cols-12 sm:gap-2.5 dark:text-zinc-500">
+                  <span className="sm:col-span-5">Subject</span>
+                  <div className="grid grid-cols-3 gap-2 sm:col-span-5">
+                    <span>Credits</span>
+                    <span>Grade</span>
+                    <span>Points</span>
+                  </div>
+                  <span className="text-right sm:col-span-2">Weighted</span>
+                </div>
+
                 {courses.map((course) => (
                   <div
                     key={course.id}
-                    className="grid items-center gap-2.5 rounded-xl border border-zinc-200 bg-white p-3 sm:grid-cols-12 dark:border-zinc-800 dark:bg-zinc-900/40"
+                    className="space-y-2.5 rounded-xl border border-zinc-200 bg-white p-3 sm:grid sm:grid-cols-12 sm:items-center sm:gap-2.5 sm:space-y-0 dark:border-zinc-800 dark:bg-zinc-900/40"
                   >
-                    <div className="sm:col-span-5">
-                      <input
-                        type="text"
-                        aria-label="Subject name"
-                        value={course.name}
-                        onChange={(event) =>
-                          handleUpdateCourse(course.id, {
-                            name: event.target.value,
-                          })
-                        }
-                        className="w-full rounded-lg border border-transparent bg-transparent px-2 py-1 text-sm font-medium text-zinc-950 transition-colors hover:border-zinc-200 focus:border-zinc-400 focus:bg-zinc-50 focus:outline-none dark:text-zinc-50 dark:hover:border-zinc-800 dark:focus:bg-zinc-950"
-                      />
+                    {/* Mobile Row 1: Subject Name + Weighted Pts + Delete (flattens to col-span-5 on sm+) */}
+                    <div className="flex items-center gap-2 sm:contents">
+                      <div className="min-w-0 flex-1 sm:col-span-5">
+                        <input
+                          type="text"
+                          aria-label="Subject name"
+                          value={course.name}
+                          onChange={(event) =>
+                            handleUpdateCourse(course.id, {
+                              name: event.target.value,
+                            })
+                          }
+                          className="min-h-[42px] w-full rounded-lg border border-zinc-200/70 bg-zinc-50/40 px-2.5 py-1 text-base font-medium text-zinc-950 transition-colors hover:border-zinc-200 focus:border-zinc-400 focus:bg-zinc-50 focus:outline-none sm:min-h-[38px] sm:border-transparent sm:bg-transparent sm:px-2 sm:text-sm dark:border-zinc-800/70 dark:bg-zinc-950/40 dark:text-zinc-50 dark:sm:border-transparent dark:sm:bg-transparent dark:hover:border-zinc-800 dark:focus:bg-zinc-950"
+                        />
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-1.5 sm:hidden">
+                        <span className="rounded-md bg-zinc-100 px-2 py-1 font-mono text-xs font-semibold text-zinc-600 tabular-nums dark:bg-zinc-800 dark:text-zinc-300">
+                          {(course.credits * course.gradePoints).toFixed(1)} pts
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteCourse(course.id)}
+                          aria-label={`Remove ${course.name}`}
+                          className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-500 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
                     </div>
 
+                    {/* Mobile Row 2: Compact 3-column Credits / Grade / Points */}
                     <div className="grid grid-cols-3 gap-2 sm:col-span-5">
                       <div>
-                        <span className="block text-[10px] text-zinc-400 sm:hidden">
+                        <span className="mb-1 block text-[10px] font-medium text-zinc-400 sm:hidden">
                           Credits
                         </span>
                         <input
@@ -692,12 +739,12 @@ export default function CgpaWhatIfSimulatorTool() {
                               credits: clampCredits(Number(event.target.value)),
                             })
                           }
-                          className="w-full rounded-lg border border-zinc-200 bg-zinc-50/70 px-2 py-1 font-mono text-xs text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+                          className="min-h-[42px] w-full rounded-lg border border-zinc-200 bg-zinc-50/70 px-2.5 py-1 font-mono text-base text-zinc-900 tabular-nums sm:min-h-[38px] sm:px-2 sm:text-sm dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
                         />
                       </div>
 
                       <div>
-                        <span className="block text-[10px] text-zinc-400 sm:hidden">
+                        <span className="mb-1 block text-[10px] font-medium text-zinc-400 sm:hidden">
                           Grade
                         </span>
                         <select
@@ -713,7 +760,7 @@ export default function CgpaWhatIfSimulatorTool() {
                               ...(preset ? { gradePoints: preset.points } : {}),
                             });
                           }}
-                          className="w-full rounded-lg border border-zinc-200 bg-zinc-50/70 px-1.5 py-1 text-xs font-medium text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+                          className="min-h-[42px] w-full rounded-lg border border-zinc-200 bg-zinc-50/70 px-2 py-1 text-base font-medium text-zinc-900 sm:min-h-[38px] sm:px-1.5 sm:text-sm dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
                         >
                           {GRADE_SCALE.map((grade) => (
                             <option key={grade.code} value={grade.code}>
@@ -725,7 +772,7 @@ export default function CgpaWhatIfSimulatorTool() {
                       </div>
 
                       <div>
-                        <span className="block text-[10px] text-zinc-400 sm:hidden">
+                        <span className="mb-1 block text-[10px] font-medium text-zinc-400 sm:hidden">
                           Points
                         </span>
                         <input
@@ -744,20 +791,21 @@ export default function CgpaWhatIfSimulatorTool() {
                               gradeCode: findGradeCodeForPoints(pts),
                             });
                           }}
-                          className="w-full rounded-lg border border-zinc-200 bg-zinc-50/70 px-2 py-1 font-mono text-xs text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+                          className="min-h-[42px] w-full rounded-lg border border-zinc-200 bg-zinc-50/70 px-2.5 py-1 font-mono text-base text-zinc-900 tabular-nums sm:min-h-[38px] sm:px-2 sm:text-sm dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
                         />
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 sm:col-span-2 sm:justify-end">
-                      <span className="font-mono text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+                    {/* Desktop Weighted Points + Delete */}
+                    <div className="hidden items-center justify-end gap-2 sm:col-span-2 sm:flex">
+                      <span className="font-mono text-xs font-semibold text-zinc-500 tabular-nums dark:text-zinc-400">
                         {(course.credits * course.gradePoints).toFixed(1)} pts
                       </span>
                       <button
                         type="button"
                         onClick={() => handleDeleteCourse(course.id)}
                         aria-label={`Remove ${course.name}`}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-500 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-500 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -812,127 +860,127 @@ export default function CgpaWhatIfSimulatorTool() {
                 >
                   Current CGPA
                 </label>
-                <input
-                  id="sim-current-cgpa"
-                  type="number"
-                  min={0}
-                  max={10}
-                  step={0.01}
-                  value={currentCgpa}
-                  onChange={(event) =>
-                    setCurrentCgpa(clampGradePoints(Number(event.target.value)))
-                  }
-                  className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 font-mono text-base font-semibold text-zinc-950 focus:border-zinc-400 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-50"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="sim-completed-credits"
-                  className="block text-xs font-medium text-zinc-600 dark:text-zinc-400"
-                >
-                  Completed Credits
-                </label>
-                <input
-                  id="sim-completed-credits"
-                  type="number"
-                  min={0}
-                  max={400}
-                  step={1}
-                  value={completedCredits}
-                  onChange={(event) =>
-                    setCompletedCredits(
-                      Math.max(0, Math.min(400, Number(event.target.value) || 0))
-                    )
-                  }
-                  className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 font-mono text-base font-semibold text-zinc-950 focus:border-zinc-400 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-50"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="sim-remaining-credits"
-                  className="block text-xs font-medium text-zinc-600 dark:text-zinc-400"
-                >
-                  Remaining Credits
-                </label>
-                <input
-                  id="sim-remaining-credits"
-                  type="number"
-                  min={0}
-                  max={400}
-                  step={1}
-                  value={remainingCredits}
-                  onChange={(event) =>
-                    setRemainingCredits(
-                      Math.max(0, Math.min(400, Number(event.target.value) || 0))
-                    )
-                  }
-                  className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 font-mono text-base font-semibold text-zinc-950 focus:border-zinc-400 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-50"
-                />
-              </div>
-            </div>
-
-            {/* Interactive Target Graduation CGPA Slider */}
-            <div className="space-y-3 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/50">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <label
-                  htmlFor="sim-target-slider"
-                  className="text-xs font-semibold text-zinc-800 dark:text-zinc-200"
-                >
-                  Target Graduation CGPA
-                </label>
-                <div className="flex items-center gap-2">
                   <input
+                    id="sim-current-cgpa"
                     type="number"
-                    aria-label="Target graduation CGPA value"
                     min={0}
                     max={10}
-                    step={0.05}
-                    value={targetCgpa}
+                    step={0.01}
+                    value={currentCgpa}
                     onChange={(event) =>
-                      setTargetCgpa(
-                        clampGradePoints(Number(event.target.value))
+                      setCurrentCgpa(clampGradePoints(Number(event.target.value)))
+                    }
+                    className="mt-1.5 min-h-[42px] w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 font-mono text-base font-semibold text-zinc-950 tabular-nums focus:border-zinc-400 focus:outline-none sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-50"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="sim-completed-credits"
+                    className="block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+                  >
+                    Completed Credits
+                  </label>
+                  <input
+                    id="sim-completed-credits"
+                    type="number"
+                    min={0}
+                    max={400}
+                    step={1}
+                    value={completedCredits}
+                    onChange={(event) =>
+                      setCompletedCredits(
+                        Math.max(0, Math.min(400, Number(event.target.value) || 0))
                       )
                     }
-                    className="w-20 rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-1 text-right font-mono text-sm font-bold text-zinc-950 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50"
+                    className="mt-1.5 min-h-[42px] w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 font-mono text-base font-semibold text-zinc-950 tabular-nums focus:border-zinc-400 focus:outline-none sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-50"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="sim-remaining-credits"
+                    className="block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+                  >
+                    Remaining Credits
+                  </label>
+                  <input
+                    id="sim-remaining-credits"
+                    type="number"
+                    min={0}
+                    max={400}
+                    step={1}
+                    value={remainingCredits}
+                    onChange={(event) =>
+                      setRemainingCredits(
+                        Math.max(0, Math.min(400, Number(event.target.value) || 0))
+                      )
+                    }
+                    className="mt-1.5 min-h-[42px] w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 font-mono text-base font-semibold text-zinc-950 tabular-nums focus:border-zinc-400 focus:outline-none sm:min-h-[38px] sm:text-sm dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-50"
                   />
                 </div>
               </div>
 
-              <input
-                id="sim-target-slider"
-                type="range"
-                min={5}
-                max={10}
-                step={0.05}
-                value={Math.max(5, Math.min(10, targetCgpa))}
-                onChange={(event) => setTargetCgpa(Number(event.target.value))}
-                className="w-full accent-zinc-950 dark:accent-zinc-100"
-              />
-
-              <div className="flex flex-wrap items-center justify-between gap-1.5">
-                {QUICK_CGPA_TARGETS.map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => setTargetCgpa(preset)}
-                    className={cn(
-                      "rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold transition-colors",
-                      Math.abs(targetCgpa - preset) < 0.005
-                        ? "border-zinc-950 bg-zinc-950 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950"
-                        : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300"
-                    )}
+              {/* Interactive Target Graduation CGPA Slider */}
+              <div className="space-y-3 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/50">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label
+                    htmlFor="sim-target-slider"
+                    className="text-xs font-semibold text-zinc-800 dark:text-zinc-200"
                   >
-                    {preset.toFixed(1)}
-                  </button>
-                ))}
+                    Target Graduation CGPA
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="number"
+                      aria-label="Target graduation CGPA value"
+                      min={0}
+                      max={10}
+                      step={0.05}
+                      value={targetCgpa}
+                      onChange={(event) =>
+                        setTargetCgpa(
+                          clampGradePoints(Number(event.target.value))
+                        )
+                      }
+                      className="min-h-[42px] w-24 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-right font-mono text-base font-bold text-zinc-950 tabular-nums sm:min-h-[38px] sm:w-20 sm:text-sm dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50"
+                    />
+                  </div>
+                </div>
+
+                <input
+                  id="sim-target-slider"
+                  type="range"
+                  min={5}
+                  max={10}
+                  step={0.05}
+                  value={Math.max(5, Math.min(10, targetCgpa))}
+                  onChange={(event) => setTargetCgpa(Number(event.target.value))}
+                  className="w-full accent-zinc-950 dark:accent-zinc-100"
+                />
+
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                  {QUICK_CGPA_TARGETS.map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setTargetCgpa(preset)}
+                      className={cn(
+                        "rounded-full border px-2.5 py-1 font-mono text-[11px] font-semibold tabular-nums transition-colors",
+                        Math.abs(targetCgpa - preset) < 0.005
+                          ? "border-zinc-950 bg-zinc-950 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950"
+                          : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300"
+                      )}
+                    >
+                      {preset.toFixed(1)}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Right: Live Result & Feasibility Verdict */}
-          <div className="flex flex-col justify-between space-y-5 rounded-2xl border border-zinc-200 bg-white p-5 lg:col-span-6 dark:border-zinc-800 dark:bg-zinc-900/40">
+            {/* Right on Desktop, Prominent First on Mobile: Live Result & Feasibility Verdict */}
+            <div className="order-first flex flex-col justify-between space-y-5 rounded-2xl border border-zinc-200 bg-white p-5 lg:order-last lg:col-span-6 dark:border-zinc-800 dark:bg-zinc-900/40">
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-semibold tracking-wider text-zinc-400 uppercase dark:text-zinc-500">
@@ -1017,7 +1065,7 @@ export default function CgpaWhatIfSimulatorTool() {
 
               {/* Visual Progress Gauge (0 - 10 scale) */}
               <div className="space-y-1.5 pt-2">
-                <div className="flex justify-between font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                <div className="flex justify-between font-mono text-[11px] text-zinc-500 tabular-nums dark:text-zinc-400">
                   <span>Current: {currentCgpa.toFixed(2)}</span>
                   <span>
                     Max Possible: {whatIf.maxAchievableCgpa.toFixed(2)}
@@ -1060,7 +1108,7 @@ export default function CgpaWhatIfSimulatorTool() {
                 <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                   Total Credits
                 </div>
-                <div className="mt-0.5 font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                <div className="mt-0.5 font-mono text-sm font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
                   {whatIf.totalCredits}
                 </div>
               </div>
@@ -1068,7 +1116,7 @@ export default function CgpaWhatIfSimulatorTool() {
                 <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                   Max CGPA
                 </div>
-                <div className="mt-0.5 font-mono text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+                <div className="mt-0.5 font-mono text-sm font-semibold text-emerald-600 tabular-nums dark:text-emerald-400">
                   {whatIf.maxAchievableCgpa.toFixed(2)}
                 </div>
               </div>
@@ -1076,7 +1124,7 @@ export default function CgpaWhatIfSimulatorTool() {
                 <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                   CGPA Lift
                 </div>
-                <div className="mt-0.5 font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                <div className="mt-0.5 font-mono text-sm font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
                   {targetCgpa - currentCgpa >= 0 ? "+" : ""}
                   {(targetCgpa - currentCgpa).toFixed(2)}
                 </div>
